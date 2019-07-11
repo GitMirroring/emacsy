@@ -19,16 +19,15 @@
 
 ;;; Commentary:
 
-;; @node Kbd-Macro
-;; @section Kbd-Macro
+;;@section emacsy kbd-macro
 
-;; @quotation
-;; @dots{}
-;; @author @dots{}
-;; @end quotation
+;;@quotation
+;;@dots{}
+;;@author @dots{}
+;;@end quotation
 
-;; We will now add a keyboard macro facility familiar to Emacs users.  We
-;; hook into the [[read-event]] procedure using a hook.
+;;We will now add a keyboard macro facility familiar to Emacs users.  We
+;;hook into the [[read-event]] procedure using a hook.
 
 ;;; Code:
 
@@ -40,22 +39,22 @@
   #:use-module (emacsy command)
   #:use-module (emacsy keymap)
   #:use-module (emacsy klecl)
-  #:use-module (emacsy block))
+  #:use-module (emacsy block)
+  #:export (defining-kbd-macro?
+             last-kbd-macro
+             executing-kbd-macro?
+             kbd-macro-termination-hook
+             executing-temporal-kbd-macro-hook))
 
-;;.
-(define-public defining-kbd-macro? #f)
+(define defining-kbd-macro? #f)
 
-;;.
-(define-public last-kbd-macro '())
+(define last-kbd-macro '())
 
-;;.
-(define-public executing-kbd-macro? #f)
+(define executing-kbd-macro? #f)
 
-;;.
-(define-public kbd-macro-termination-hook (make-hook))
+(define kbd-macro-termination-hook (make-hook))
 
-;;.
-(define-public executing-temporal-kbd-macro-hook (make-hook 1))
+(define executing-temporal-kbd-macro-hook (make-hook 1))
 
 ;; XXX This also may record the key event that stops the keyboard
 ;; macro, which it shouldn't.
@@ -64,24 +63,17 @@
       (message "RECORDING ~a" event)
       (cons! event last-kbd-macro)))
 
-;;.
 (define-interactive (kmacro-start-macro)
   (set! last-kbd-macro '())
   (set! defining-kbd-macro? #t))
 
-;;.
 (define-interactive (kmacro-end-macro)
   (set! defining-kbd-macro? #f))
 
-;;.
 (define-interactive (kmacro-end-and-call-macro)
   (if defining-kbd-macro?
       (kmacro-end-macro))
   (execute-kbd-macro last-kbd-macro))
-
-;; FIXME
-;;.
-(define-interactive (execute-kbd-macro #:optional (kbd-macro last-kbd-macro) (count 1) loopfunc) #t)
 
 (define-interactive
   (execute-kbd-macro #:optional

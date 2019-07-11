@@ -19,18 +19,25 @@
 
 ;;; Commentary:
 
-;; @node Block
-;; @section Block
+;;@section emacsy block
 
 ;;; Code:
 
 (define-module (emacsy block)
   #:use-module (ice-9 optargs)
   #:use-module (oop goops)
-  #:use-module (emacsy util))
+  #:use-module (emacsy util)
+  #:export (with-blockable
+            no-blocking-continuations-hook
+            block-yield
+            call-blockable
+            block-tick
+            blocking?
+            block-until
+            block-while
+            block-kill))
 
-;;.
-(define-syntax-public with-blockable
+(define-syntax with-blockable
   (syntax-rules ()
     ((with-blockable e ...)
      (call-blockable (lambda () e ...)))))
@@ -61,16 +68,14 @@
 
 ;;; If there are no blocking continuations, we run this hook.
 
-(define-public no-blocking-continuations-hook (make-hook))
+(define no-blocking-continuations-hook (make-hook))
 
-;;.
-(define-public (block-yield)
+(define (block-yield)
   ;; I forgot why I'm running this thunk.
   (run-thunk (abort-to-prompt 'block 'block-until
                               (const #t) #t)))
 
-;;.
-(define-public (call-blockable thunk)
+(define (call-blockable thunk)
   (let ((bc #f))
     (call-with-prompt
      'block
@@ -108,7 +113,7 @@
 ;; serial block, however, will only be resumed after every other serial
 ;; block that has a greater number, meaning more recent, has been
 ;; resumed.
-(define-public (block-tick)
+(define (block-tick)
   (set! blocking-continuations
         ;; Sort the continuations by the most recent ones.
         (sort! blocking-continuations (lambda (a b)
@@ -138,11 +143,9 @@
 ;;; @c\todo[inline]{Maybe get rid of no-blocking-continuations-hook and just have a
 ;;; @cpredicate to test for whether any blocks exist?}
 
-;;.
-(define*-public (blocking?)
+(define* (blocking?)
   (> (length blocking-continuations) 0))
 
-;;.
 (define-method (maybe-continue (obj <blocking-continuation>))
   (if (and (not (ran? obj))
 ;           (or run-serial? (serial? obj))
@@ -155,21 +158,21 @@
 
 ;; In addition to simply yielding we can block until a particular
 ;; condition is met.
-(define*-public (block-until condition-thunk #:optional (serial? #f))
+(define* (block-until condition-thunk #:optional (serial? #f))
   (if (not (run-thunk condition-thunk))
       (run-thunk (abort-to-prompt 'block 'block-until
                                   condition-thunk serial?))))
 
 ;; And if we have [[block-until]], it's easy to write
 ;; [[block-while]].
-(define*-public (block-while condition-thunk #:optional (serial? #f))
+(define* (block-while condition-thunk #:optional (serial? #f))
   (block-until (negate condition-thunk) serial?))
 
 ;; Sometimes we may just want to kill a blocking continuation.  One could
 ;; just forget the reference and let it be garbage collected.  Here,
 ;; we're going to throw an exception such that whatever the continuation
 ;; was doing can potentially be cleaned up.
-(define-method-public (block-kill (obj <blocking-continuation>))
+(define-method (block-kill (obj <blocking-continuation>))
   (set! (ran? obj) #t)
   (call-blockable
    (lambda () ((slot-ref obj 'continuation)

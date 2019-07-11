@@ -40,7 +40,7 @@
 
 ;; could have a (make-coroutine thunk) => (cid . run-coroutine-thunk)
 (define* (make-coroutine thunk #:optional (name #f) (user-data #f))
-  "Creates a procedure that can yield a continuation.  (Does not execute thunk.)"
+  "Create a procedure that can yield a continuation.  (Does not execute thunk.)"
   (define cid cid-next)
   (define (handler cont key . args)
     (define (resume . args)
@@ -64,7 +64,7 @@
   (lambda () (call-with-prompt 'coroutine-prompt thunk handler)))
 
 (define* (coroutine thunk #:optional (name #f) (user-data #f))
-  "Calls a procedure that can yield a continuation."
+  "Call a procedure that can yield a continuation."
   ((make-coroutine thunk name user-data)))
 
 ;; emacs: (put 'colambda 'scheme-indent-function 0)

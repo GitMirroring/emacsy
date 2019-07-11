@@ -258,6 +258,7 @@ scm_c_string_to_symbol (char const* str)
  * @end deffn
  */
 
+
 SCM_DEFINE (scm_modifier_key_flags_to_list, "modifier-key-flags->list",
             1, 0, 0,
             (SCM flags),

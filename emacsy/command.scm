@@ -19,60 +19,74 @@
 
 ;;; Commentary:
 
-;; @node Command
-;; @section Command
+;;@section emacsy command
 
-;; @quotation
-;; If words of command are not clear and distinct, if orders are not thoroughly understood, then the general is to blame.
-;; @author Sun Tzu
-;; @end quotation
+;;@quotation
+;;If words of command are not clear and distinct, if orders are not thoroughly understood, then the general is to blame.
+;;@author Sun Tzu
+;;@end quotation
 
-;; The command module is responsible for a couple things.  In Emacs one
-;; defines commands by using the special form [[(interactive)]] within
-;; the body of the procedure.  Consider this simple command.
+;;The command module is responsible for a couple things.  In Emacs one
+;;defines commands by using the special form [[(interactive)]] within
+;;the body of the procedure.  Consider this simple command.
+
+;;@verbatim
+;;(defun hello-command ()
+;;  (interactive)
+;;  (message "Hello, Emacs!"))
+;;@end verbatim
+
+;;Emacsy uses a more Scheme-like means of defining commands as shown
+;;below.
+
+;;@verbatim
+;;(define-interactive (hello-command)
+;;  (message "Hello, Emacsy!"))
+;;@end verbatim
+
+;;One deviation from Emacs I want to see within Emacsy is to have the
+;;commands be more context sensitive.  To illustrate the problem when I
+;;hit @code{M-x TAB TAB} it autocompletes all the available commands
+;;into a buffer.  In my case that buffer contains 4,840 commands.  This
+;;doesn't seem to hurt command usability, but it does hurt the command
+;;discoverability.
+
+;;I want Emacsy to have command sets that are analogous to keymaps.
+;;There will be a global command set [[global-cmdset]] similar to the
+;;global keymap [[global-map]].  And in the same way that major and
+;;minor modes may add keymaps to a particular buffer, so too may they
+;;add command maps.
+
+;;The class holds the entries, a string completer for tab completion,
+;;and potentially a parent command map.
+
+;; @subsection Determine Interactivity
 ;;
-;; @verbatim
-;; (defun hello-command ()
-;;   (interactive)
-;;   (message "Hello, Emacs!"))
-;; @end verbatim
+;; We would like to be able to determine within the command procedure's
+;; body whether the command has been called interactively, by the user's
+;; key press, or by a keyboard macro or another procedure call.  The best
+;; way I can think to do this is to have a means of answering the
+;; following questions: 1) What command am I in? 2) What is the current
+;; interactive command?
 ;;
-;; Emacsy uses a more Scheme-like means of defining commands as shown
-;; below.
-;;
-;; @verbatim
-;; (define-interactive (hello-command)
-;;   (message "Hello, Emacsy!"))
-;; @end verbatim
-;;
-;; One deviation from Emacs I want to see within Emacsy is to have the
-;; commands be more context sensitive.  To illustrate the problem when I
-;; hit @verb{|M-x TAB TAB|} it autocompletes all the available commands
-;; into a buffer.  In my case that buffer contains 4,840 commands.  This
-;; doesn't seem to hurt command usability, but it does hurt the command
-;; discoverability.
-;;
-;; I want Emacsy to have command sets that are analogous to keymaps.
-;; There will be a global command set [[global-cmdset]] similar to the
-;; global keymap [[global-map]].  And in the same way that major and
-;; minor modes may add keymaps to a particular buffer, so too may they
-;; add command maps.
-;;
-;; @c \todo[inline]{Figure out where to look up any given
-;; @c  function/variable using this kind of code (apropos-internal
-;; @c  "\^emacsy.*").  Refer to ice-9 readline package for an example of
-;; @c  its usage.}
-;;
-;; The class holds the entries, a string completer for tab completion,
-;; and potentially a parent command map.
-;;
-;; @c \todo[inline]{Wouldn't this better be thought of as a command set
-;; @c  rather than map.  Also, having it as a map means there could be two
-;; @c  different implementations of the command; the one referred to by the
-;; @c  procedure, and the one referred to in the map.  They could be become
-;; @c  unsynchronized.}
+;; Determining the current command is not that difficult.  That's
+;; generally set by the [[this-command]] variable.  However, determining
+;; what command I am in is a little troublesome.  One can examine the
+;; stack and look for the first procedure that has some property
+;; associated with commands.
 
 ;;; Code:
+
+;; \todo[inline]{Figure out where to look up any given
+;;  function/variable using this kind of code (apropos-internal
+;;  "\^emacsy.*").  Refer to ice-9 readline package for an example of
+;;  its usage.}
+
+;; \todo[inline]{Wouldn't this better be thought of as a command set
+;;  rather than map.  Also, having it as a map means there could be two
+;;  different implementations of the command; the one referred to by the
+;;  procedure, and the one referred to in the map.  They could be become
+;;  unsynchronized.}
 
 (define-module (emacsy command)
   #:use-module (string completion)
@@ -81,13 +95,38 @@
   #:use-module (emacsy util)
   #:use-module (emacsy self-doc)
   #:use-module (emacsy coroutine)
-  #:export-syntax (export-command))
+  #:export-syntax (export-command
+                   module-command-interface
+                   module-export-command!
+                   define-interactive
+                   define-cmd
+                   lambda-cmd
+                   <command-set>
+                   commands
+                   completer
+                   global-cmdset
+                   in-what-command
+                   this-command
+                   last-command
+                   kill-rogue-coroutine?
+                   seconds-to-wait-for-yield
+                   this-interactive-command
+                   command-contains?
+                   command-add!
+                   command-remove!
+                   register-interactive
+                   command->proc
+                   command-name
+                   command?
+                   what-command-am-i?
+                   command-execute
+                   call-interactively
+                   called-interactively?))
 
 ;;; \todo[inline]{Perhaps procedure-properties should be used to denote a
 ;;;   procedure as a command?}
 
-;;.
-(define-public (module-command-interface mod)
+(define (module-command-interface mod)
   (unless (module-variable mod '%module-command-interface)
     (module-define! mod '%module-command-interface
                     (let ((iface (make-module)))
@@ -98,8 +137,7 @@
                       iface)))
   (module-ref mod '%module-command-interface))
 
-;;.
-(define-public (module-export-command! m names)
+(define (module-export-command! m names)
   (let ((public-i (module-command-interface m)))
     ;; Add them to this module.
     (for-each (lambda (name)
@@ -109,15 +147,13 @@
                   (module-add! public-i external-name var)))
               names)))
 
-;;.
 (define-syntax-rule (export-command name ...)
   (eval-when (eval load compile expand)
     (call-with-deferred-observers
      (lambda ()
        (module-export-command! (current-module) '(name ...))))))
 
-;;.
-(define-syntax-public define-interactive
+(define-syntax define-interactive
   (syntax-rules ()
     ((define-interactive (name . args) . body)
      (begin (define-cmd global-cmdset (name . args)
@@ -125,13 +161,11 @@
             (export-command name)))
     ((define-interactive name value)
      (begin (define-cmd global-cmdset name value)
-            (export-command name))
-     )))
+            (export-command name)))))
 
 ;;; \todo[inline]{Need to fix: define-cmd doesn't respect documentation strings.}
 
-;;.
-(define-syntax-public define-cmd
+(define-syntax define-cmd
   (lambda (x)
     (syntax-case x ()
       ((define-cmd (name . args) e0)
@@ -190,8 +224,7 @@
            (define-cmd name value)
            (command-add! cmap 'name))))))
 
-;;.
-(define-syntax-public lambda-cmd
+(define-syntax lambda-cmd
   (syntax-rules ()
     ((lambda-cmd args . body)
      (let ((proc (lambda* args
@@ -200,48 +233,39 @@
        (set-command-properties! proc)
        proc))))
 
-(define-class-public <command-set> ()
+(define-class <command-set> ()
   (commands #:getter commands #:init-form (list))
   (completer #:getter completer #:init-form (make <string-completer>))
   (parent #:accessor parent #:init-keyword #:parent #:init-value #f))
-(export commands completer)
 
 ;; The global command map.
 
-(define-public global-cmdset (make <command-set>))
+(define global-cmdset (make <command-set>))
 
-;;.
 (define in-what-command (make-fluid #f))
 
-;;.
-(define-public this-command #f)
+(define this-command #f)
 
-;;.
-(define-public last-command #f)
+(define last-command #f)
 
-;;.
-(define-public kill-rogue-coroutine? #f)
+(define kill-rogue-coroutine? #f)
 
-;;.
-(define-public seconds-to-wait-for-yield 2)
+(define seconds-to-wait-for-yield 2)
 
-;;.
 (define this-interactive-command (make-fluid))
 
 ;; We have accessors for adding, removing, and testing what's in the
 ;; set. Note that the parent set is never mutated.
-(define-method-public (command-contains? (cmap <command-set>) command-symbol)
+(define-method (command-contains? (cmap <command-set>) command-symbol)
   (or (memq command-symbol (commands cmap))
       (and (parent cmap) (command-contains? (parent cmap) command-symbol))))
 
-;;.
-(define-method-public (command-add! (cmap <command-set>) command-symbol)
+(define-method (command-add! (cmap <command-set>) command-symbol)
   (when (not (command-contains? cmap command-symbol))
       (add-strings! (completer cmap) (list (symbol->string command-symbol)))
       (slot-set! cmap 'commands (cons command-symbol (commands cmap)))))
 
-;;.
-(define-method-public (command-remove! (cmap <command-set>) command-symbol)
+(define-method (command-remove! (cmap <command-set>) command-symbol)
   (when (command-contains? cmap command-symbol)
     (slot-set! cmap 'commands (delq! command-symbol (commands cmap)))
     ;; Must rebuild the completer.
@@ -249,13 +273,11 @@
       (add-strings! c (map symbol->string (commands cmap)))
       (slot-set! cmap 'completer c))))
 
-;;.
-(define-public (register-interactive name proc)
+(define (register-interactive name proc)
   (command-add! global-cmdset name)
   (set-command-properties! proc name))
 
-;;.
-(define-public (command->proc command)
+(define (command->proc command)
   (cond
    ((thunk? command)
     command)
@@ -263,42 +285,23 @@
     (warn "command->proc not given a command: ~a" command)
     #f)))
 
-;;.
-(define-public (command-name command)
+(define (command-name command)
   (procedure-name command))
 
-;;.
-(define-public (command? object)
+(define (command? object)
   (thunk? object))
 
-;; @subsection Determine Interactivity
-;;
-;; We would like to be able to determine within the command procedure's
-;; body whether the command has been called interactively, by the user's
-;; key press, or by a keyboard macro or another procedure call.  The best
-;; way I can think to do this is to have a means of answering the
-;; following questions: 1) What command am I in? 2) What is the current
-;; interactive command?
-;;
-;; Determining the current command is not that difficult.  That's
-;; generally set by the [[this-command]] variable.  However, determining
-;; what command I am in is a little troublesome.  One can examine the
-;; stack and look for the first procedure that has some property
-;; associated with commands.
-
-;;.
 (define* (set-command-properties! proc #:optional (name #f))
   (let ((cname (or name (procedure-name proc) #f)))
     (set-procedure-property! proc 'command-name
                              (if (eq? cname 'proc)
                                  #f
                                  cname))))
-;;.
-(define-public (what-command-am-i?)
+
+(define (what-command-am-i?)
   (fluid-ref in-what-command))
 
-;;.
-(define-public (command-execute command . args)
+(define (command-execute command . args)
   (if (command? command)
       (let ((cmd-proc (command->proc command))
             (cmd-name (command-name command)))
@@ -308,8 +311,7 @@
         (apply cmd-proc args))
       (error (emacsy-log-warning "command-execute not given a command: ~a" command))))
 
-;;.
-(define-public (call-interactively command . args)
+(define (call-interactively command . args)
   (dynamic-wind
    (lambda () (if kill-rogue-coroutine?
                   (alarm seconds-to-wait-for-yield)))
@@ -318,6 +320,5 @@
    (lambda () (if kill-rogue-coroutine?
                   (alarm 0)))))
 
-;;.
-(define*-public (called-interactively? #:optional (kind 'any))
+(define* (called-interactively? #:optional (kind 'any))
   (eq? (fluid-ref in-what-command) (fluid-ref this-interactive-command)))

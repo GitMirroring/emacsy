@@ -33,67 +33,91 @@
   #:use-module (emacsy block)
   #:use-module (emacsy coroutine)
   #:use-module (emacsy agenda)
-  #:export (command-loop))
+  #:export (command-loop
+            event-queue
+            read-event-hook
+            emacsy-interactive?
+            this-command-event
+            last-command-event
+            pre-command-hook
+            post-command-hook
+            emacsy-ran-undefined-command?
+            emacsy-event
+            emacsy-key-event
+            emacsy-mouse-event
+            emacsy-discard-input!
+            emacsy-event-unread
+            read-event
+            read-key
+            read-key-sequence
+            quit-key?
+            default-klecl-maps
+            message
+            primitive-command-tick
+            command-tick
+            primitive-command-loop
+            ))
 
 ;;; Commentary:
 
-;; @node KLECL
-;; @section KLECL
+;;@section emacsy klecl
 ;;
-;; @quotation
-;; A box without hinges, key, or lid, yet golden treasure inside is hid.
-;; @author The Hobbit -- J. R. R. Tolkien
-;; @end quotation
+;;@quotation
+;;A box without hinges, key, or lid, yet golden treasure inside is hid.
+;;@author The Hobbit -- J. R. R. Tolkien
+;;@end quotation
 
-;; We finally have all the pieces to properly build the KLECL.  First, we
-;; have to accept input.
+;;We finally have all the pieces to properly build the KLECL.  First, we
+;;have to accept input.
+
+;; @subsection emacsy-event
+;;
+;; The embedding application will handle the actual IO, but it passes
+;; events to Emacsy for processing which are stored in a queue.
+
+;; We have finished the KLECL.  Note that although we have used
+;; Emacs-like function names, we have not implemented the Emacs-like UI
+;; yet. We have not defined any default key bindings.  I want to
+;; encourage people to explore different user interfaces based on the
+;; KLECL, and one can start from this part of the code.  If one wanted to
+;; create a modal UI, one could use the [[(emacsy klecl)]] module and not
+;; have to worry about any ``pollution'' of Emacs-isms.
 
 ;;; Code:
 
-;;.
-(define-public event-queue (make-q))
+(define event-queue (make-q))
 
-;;.
-(define-public read-event-hook (make-hook 1))
+(define read-event-hook (make-hook 1))
 
-;;.
-(define-public emacsy-interactive? #f)
+(define emacsy-interactive? #f)
 
 ;; With the command loop I've also adopted a prefix of [[primitive-]]
 ;; which signifies that it does not do any error handling.  The command
 ;; loop sets up a fair amount of state.
-;;.
 
-;;.
-(define-public this-command-event #f)
+(define this-command-event #f)
 
-;;.
-(define-public last-command-event #f)
+(define last-command-event #f)
 
-;;.
-(define-public pre-command-hook (make-hook))
+(define pre-command-hook (make-hook))
 
-;;.
-(define-public post-command-hook (make-hook))
+(define post-command-hook (make-hook))
 
-;;.
-(define-public emacsy-ran-undefined-command? #f)
+(define emacsy-ran-undefined-command? #f)
 
 ;; Each command loop is given a different number.
 (define command-loop-count 0)
 
-;;.
-(define-public (emacsy-event event)
+(define (emacsy-event event)
   (enq! event-queue event))
 
 ;; This is a convenience procedure to enqueue a key event.
-(define*-public (emacsy-key-event char #:optional (modifier-keys '()))
+(define* (emacsy-key-event char #:optional (modifier-keys '()))
   (emacsy-event (make <key-event>
                   #:modifier-keys modifier-keys
                   #:command-char char)))
 
-;;.
-(define*-public (emacsy-mouse-event position button state #:optional (modifier-keys '()))
+(define* (emacsy-mouse-event position button state #:optional (modifier-keys '()))
   (emacsy-event
    (make <mouse-event>
      #:position position #:button button
@@ -102,28 +126,12 @@
 ;; And mainly for testing purposes we also want to discard all input.  Or
 ;; there are cases where we want to unread an event and push it to the
 ;; front of the queue rather than the rear.
-(define-public (emacsy-discard-input!)
+(define (emacsy-discard-input!)
   (while (not (q-empty? event-queue))
     (deq! event-queue)))
 
-;;.
-(define-public (emacsy-event-unread event)
+(define (emacsy-event-unread event)
   (q-push! event-queue event))
-
-;; @subsection read-event
-;;
-;; [[read-event]] is the lowest-level procedure for grabbing events.  It
-;; will block if there are no events to read.
-;;.
-
-;;; (define*-public (read-event #:optional (prompt #f))
-;;;   (if prompt
-;;;       (message prompt))
-;;;   ;;;;(if (q-empty? event-queue)
-;;;   (block-while (lambda () (q-empty? event-queue)) #t)
-;;;   (let ((event (deq! event-queue)))
-;;;     (run-hook read-event-hook event)
-;;;     event))
 
 (define (raw-read-event prompt)
   (if prompt
@@ -133,8 +141,9 @@
     (emacsy-log-debug "RAW-READ-EVENT ~a~%" event)
     event))
 
-;;.
-(define*-public (read-event #:optional (prompt #f))
+(define* (read-event #:optional (prompt #f))
+  "The lowest-level procedure for grabbing events.  Block if there are no
+events to read."
   (if emacsy-interactive?
       (if (q-empty? event-queue)
           (yield (lambda (resume)
@@ -172,18 +181,12 @@
 
 (agenda-schedule fulfill-read-requests)
 
-;; @subsection read-key
-;;
-;; Read key is slightly more high level than [[read-event]].  It may do a
-;; little processing of coalesing of events.  For instance, down and up
-;; mouse events may be changed into click or drag events.
-
-;;; @c\todo{There's probably a better way of handling disparate classes of events---use polymorphism!}
-
 (define last-down-mouse-event #f)
 
-;;.
-(define*-public (read-key #:optional (prompt #f))
+(define* (read-key #:optional (prompt #f))
+  "Higher level than @var{read-event}.  Processes coalesing of events.
+For instance, down and up mouse events may be changed into click or drag
+events."
   (define* (new-mouse-state new-state event #:optional (event2 #f))
     (let ((e (make (if event2 <drag-mouse-event> <mouse-event>)
              #:modifier-keys (modifier-keys event)
@@ -216,24 +219,15 @@
                   new-event)
                 event)))))
 
-;; @subsection read-key-sequence
-;;
-;; [[read-key-sequence]] is at a higher level than [[read-key]].  It
-;; considers the currently active keymaps.  If a sequence is defined in
-;; the keymap, it returns that event sequence.  If it doesn't match a
-;; sequence yet, it continues to read more keys.  If it cannot match any
-;; sequence, it returns that event sequence.
-
-;;; @c\todo {Consider using values to return multiple values.}
-
-;; read-key-sequence #:optional prompt #:key keymaps
-;;.
-
-(define*-public (read-key-sequence
+(define* (read-key-sequence
                  #:optional
                  (prompt #f)
                  #:key
                  (keymaps (default-klecl-maps)))
+  "Higher level than @var{read-key}.  Consider the currently active
+keymaps.  If a sequence is defined in the keymap, return that event
+sequence.  If it doesn't match a sequence yet, continue to read more
+keys.  If it cannot match any sequence, it return that event sequence."
   (define (read-discrete-key)
     (let mini-loop ((event (read-key prompt)))
       (emacsy-log-trace "EVENT ~a~%" event)
@@ -262,8 +256,8 @@
          ;; No.  Let's get some more.
          (loop (cons (read-discrete-key) events))))))
 
-;; We also check all the maps for a quit key, typically defined as @verb{|C-g|}.
-(define-public (quit-key? aKey keymaps)
+;; We also check all the maps for a quit key, typically defined as @code{C-g}.
+(define (quit-key? aKey keymaps)
   (define (quit-key?* key keymap)
    (let ((result (lookup-key keymap (list key))))
      (and (not (keymap? result)) (lookup-key-entry? result)
@@ -272,8 +266,7 @@
 
 ;;; \todo{Rename default-klecl-maps to current-active-maps.}
 
-;;.
-(define-public (default-klecl-maps)
+(define (default-klecl-maps)
   (list))
 
 ;; I find it convenient to begin emitting messages in case of error.
@@ -281,7 +274,7 @@
 ;; Emacsy and its KLECL such that someone may write a clean vim-y using
 ;; it if they so chose.  So this message will merely go to the stdout\;
 ;; however, it will be redefined later.
-(define-public (message . args)
+(define (message . args)
   (apply format #t args))
 
 (define call-with-sigalrm
@@ -308,14 +301,13 @@
 ;; primitive-command-tick #:optional prompt #:key keymaps undefined-command
 ;; XXX Rename this to klec, for Key-Lookup-Execute-Command (KLEC)---just
 ;; missing the loop component?
-;;.
 
-(define*-public (primitive-command-tick #:optional
+(define* (primitive-command-tick #:optional
                                         (prompt #f)
                                         #:key
                                         (keymaps (default-klecl-maps))
                                         (undefined-command undefined-command))
-  "We do one iteration of the command-loop without any error handling."
+  "Do one iteration of the command-loop without any error handling."
   (call-with-sigalrm
    (lambda ()
      ((@@ (ice-9 top-repl) call-with-sigint)
@@ -344,9 +336,8 @@
   (set! emacsy-ran-undefined-command? #t)
   (values #f 'no-such-command))
 
-;;.
-(define*-public (command-tick #:key (keymaps (default-klecl-maps)))
-  "We do one iteration of command-tick and handle errors."
+(define* (command-tick #:key (keymaps (default-klecl-maps)))
+  "Do one iteration of command-tick and handle errors."
 
   (catch #t
     (lambda ()
@@ -369,7 +360,7 @@
          (emacsy-log-warning "GOT QUIT-COMMAND-LOOP in command-tick\n")
          (apply throw key args))
         ((encoding-error)
-         (emacsy-log-warning "ENCODING-ERROR '~a'" (pp-string event-queue)))
+         (emacsy-log-warning "ENCODING-ERROR '~a'" (pretty-string event-queue)))
         (else
          (emacsy-log-error
                  "command-tick: Uncaught throw to '~a: ~a\n" key args))))))
@@ -377,8 +368,8 @@
 ;; Now let's write the command loop without any error handling.  This
 ;; seems a little messy with the continue predicate procedure being
 ;; passed along.  I'm not sure yet, how best to organize it.
-(define*-public (primitive-command-loop #:optional (continue-pred (const #t)))
-  "We iterate with command-tick but we do not handle any errors."
+(define* (primitive-command-loop #:optional (continue-pred (const #t)))
+  "Iterate with command-tick, do not handle any errors."
   (with-fluids ((continue-command-loop? #t))
     (let loop ((continue? (call-with-values
                               primitive-command-tick
@@ -391,7 +382,7 @@
 
 ;;; Finally, here's our command loop with error handling.
 (define* (command-loop #:optional (continue-pred (const #t)))
-  "We iterate with command-tick and handle errors."
+  "Iterate with command-tick and handle errors."
   (catch #t
     (lambda ()
       (if debug-on-error?
@@ -412,26 +403,11 @@
          (emacsy-log-warning "GOT QUIT-COMMAND-LOOP in command-loop")
          (apply throw key args))
         ((encoding-error)
-         (emacsy-log-error "ENCODING-ERROR '~a'" (pp-string event-queue)))
+         (emacsy-log-error "ENCODING-ERROR '~a'" (pretty-string event-queue)))
         (else
          (emacsy-log-error
                  "command-loop: Uncaught throw to '~a: ~a\n" key args))))))
 
-;;.
 (define-interactive (keyboard-quit)
   (message "Quit!")
   (throw 'quit-command))
-
-;; @subsection emacsy-event
-;;
-;; The embedding application will handle the actual IO, but it passes
-;; events to Emacsy for processing which are stored in a queue.
-
-;; We have finished the KLECL.  Note that although we have used
-;; Emacs-like function names, we have not implemented the Emacs-like UI
-;; yet. We have not defined any default key bindings.  I want to
-;; encourage people to explore different user interfaces based on the
-;; KLECL, and one can start from this part of the code.  If one wanted to
-;; create a modal UI, one could use the [[(emacsy klecl)]] module and not
-;; have to worry about any ``pollution'' of Emacs-isms.
-;;.

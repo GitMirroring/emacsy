@@ -19,8 +19,7 @@
 
 ;;; Commentary:
 
-;; @node Help
-;; @section Help
+;;@section emacsy help
 
 ;;; Code:
 
@@ -32,32 +31,44 @@
   #:use-module (emacsy minibuffer)
   #:use-module (emacsy core))
 
-;;.
-(define-interactive (describe-variable #:optional symbol) #t)
-
-(define-interactive
-  (describe-variable
+(define-interactive (describe-variable
    #:optional
-   (symbol (completing-read
+   (variable (completing-read
               "Describe variable: "
               (emacsy-collect-kind (current-module) 'variable 1)
               #:to-string symbol->string)))
-  ;;(message "Describing variable ~a: ~a" symbol (variable-documentation symbol))
-  (message "~a" (variable-documentation symbol)))
-
-;;.
-(define-interactive (describe-command #:optional symbol) #t)
+  "Display the full documentation of @var{variable} (a symbol).
+Also return the documentation as a string."
+  (let ((doc (variable-documentation variable)))
+    (message "~a" doc)
+    doc))
 
 (define-interactive
   (describe-command
    #:optional
-   (symbol (completing-read
+   (command (completing-read
               "Describe command: "
               (emacsy-collect-kind (current-module) 'command 1)
               #:to-string symbol->string)))
-  ;;(message "Describing variable ~a: ~a" symbol (variable-documentation symbol))
-  (message "~a" (procedure-documentation (module-ref (current-module) symbol))))
-;;; <help:keymap>=
+  "Display the full documentation of procedure @var{command} (a symbol).
+When called from scheme, @var{command} may also be a procedure object."
+  (let ((doc (procedure-documentation (module-ref (current-module) command))))
+    (message "~a" doc)
+    doc))
+
+(define-interactive
+  (describe-function
+   #:optional
+   (function (completing-read
+              "Describe function: "
+              (emacsy-collect-kind (current-module) 'function 1)
+              #:to-string symbol->string)))
+  "Display the full documentation of procedure @var{function} (a symbol).
+When called from scheme, @var{function} may also be a procedure object."
+  (let ((doc (procedure-documentation (module-ref (current-module) function))))
+    (message "~a" doc)
+    doc))
 
 (define-key global-map "C-h v" 'describe-variable)
 (define-key global-map "C-h c" 'describe-command)
+(define-key global-map "C-h f" 'describe-function)

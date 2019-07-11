@@ -16,6 +16,7 @@
 ;;;
 ;;; You should have received a copy of the GNU General Public License
 ;;; along with Emacsy.  If not, see <http://www.gnu.org/licenses/>.
+
 (define-module (emacsy mode)
   #:use-module (ice-9 optargs)
   #:use-module (srfi srfi-26)

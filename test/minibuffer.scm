@@ -42,8 +42,8 @@
 (set! (minibuffer-prompt minibuffer) "What? ")
 (check (buffer-string) => "What? ")
 (check (point-min) => 7)
-(with-buffer minibuffer
-             (insert "Nothing."))
+(with-current-buffer minibuffer
+  (insert "Nothing."))
 (check (buffer-string) => "What? Nothing.")
 ;;; <minibuffer:test>=
 (set! default-klecl-maps (lambda () (list minibuffer-local-map)))

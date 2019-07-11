@@ -16,6 +16,7 @@
 ;;;
 ;;; You should have received a copy of the GNU General Public License
 ;;; along with Emacsy.  If not, see <http://www.gnu.org/licenses/>.
+
 (define-module (emacsy minibuffer)
   #:use-module (ice-9 optargs)
   #:use-module (ice-9 receive)
@@ -42,30 +43,55 @@
   #:use-module (emacsy kbd-macro)
   #:use-module (emacsy agenda)
   #:use-module (emacsy coroutine)
-  #:use-module (emacsy cursor-list))
+  #:use-module (emacsy cursor-list)
+  #:export (<minibuffer>
+            minibuffer-local-map
+            minibuffer
+            emacsy-display-minibuffer?
+            minibuffer-message-timeout
+            ticks-per-second
+            minibuffer-history
+            minibuffer-contents
+            delete-minibuffer-contents
+            minibuffer-message
+            read-from-minibuffer
+            try-completion
+            all-completions
+            collection->completer
+            completing-read
+            apropos-module
+            command-completion-function
+            expand-file-name
+            contract-file-name
+            canonize-file-name
+            read-file-name
+            file-name-completion-function
+            make-history
+            history-insert!
+            history-ref
+            history-set!))
 
 ;;; Commentary:
 
-;; @node Minibuffer
-;; @section Minibuffer
-;; The minibuffer provides a rich interactive textual input system.  It
-;; offers @verb{|TAB|} completion and history.  The implementation of it
-;; inherits from the @var{<text-buffer>}.
+;;@section emacsy minibuffer
+;;
+;;The minibuffer provides a rich interactive textual input system.  It
+;;offers @code{TAB} completion and history.  The implementation of it
+;;inherits from the @var{<text-buffer>}.
 
 ;;; Code:
 
 (define (%debug . rest)
   (apply format (current-error-port) rest))
 
-;;.
-(define-class-public <minibuffer> (<text-buffer>)
+(define-class <minibuffer> (<text-buffer>)
   (prompt #:accessor minibuffer-prompt #:init-form "")
   (message #:accessor minibuffer-message-string #:init-form ""))
 
 ;; We define a keymap with all the typical self-insert-commands that
 ;; would be expected in an editable buffer
 ;; @c .\todo{This should probably be defined in the buffer module since it is general.}
-(define-public minibuffer-local-map
+(define minibuffer-local-map
   (let ((keymap (make-keymap)))
     (char-set-for-each
      (lambda (c)
@@ -81,15 +107,12 @@
 ;; We instantiate the [[<minibuffer>]] class into the global variable
 ;; [[minibuffer]].
 
-;;.
-(define-public minibuffer
+(define minibuffer
   (make <minibuffer> #:keymap minibuffer-local-map #:name "*minibuffer-1*"))
-;;.
-(define-public emacsy-display-minibuffer? #f) ;; or the echo area
-;;.
-(define-public minibuffer-message-timeout 5)
-;;.
-(define-public ticks-per-second #f)
+
+(define emacsy-display-minibuffer? #f) ;; or the echo area
+(define minibuffer-message-timeout 5)
+(define ticks-per-second #f)
 (define minibuffer-message-modified-tick 0)
 (define minibuffer-reading? #f)
 (define *nth-match* 0)
@@ -98,8 +121,7 @@
 (define minibuffer-completion-confirm #f)
 (define minibuffer-completion-exit-commands '())
 
-;;.
-(define-public minibuffer-history #f)
+(define minibuffer-history #f)
 (define history-symbol-map (make-hash-table))
 
 ;; The minibuffer has a prompt, but we want it to behave generally like
@@ -109,20 +131,17 @@
 ;;
 ;; When we show the minibuffer, we'll show the prompt, the contents (user
 ;; editable), and the minibuffer-message if applicable.
-;;.
 
-;;.
 (define-method (buffer:buffer-string (buffer <minibuffer>))
   (string-concatenate (list
                        (minibuffer-prompt buffer)
                        (minibuffer-contents buffer)
                        (minibuffer-message-string buffer))))
-;;.
-(define*-public (minibuffer-contents #:optional (buffer minibuffer))
+
+(define* (minibuffer-contents #:optional (buffer minibuffer))
   (gb->string (gap-buffer buffer)))
 
-;;.
-(define*-public (delete-minibuffer-contents #:optional (buffer minibuffer))
+(define* (delete-minibuffer-contents #:optional (buffer minibuffer))
   (gb-erase! (gap-buffer buffer)))
 
 ;; For the point methods, we're going to make [[(goto-char 1)]] the
@@ -157,8 +176,7 @@ available. Otherwise returns default-ticks."
       (* seconds ticks-per-second)
       default-ticks))
 
-;;.
-(define-public (minibuffer-message string . args)
+(define (minibuffer-message string . args)
   (set! (minibuffer-message-string minibuffer)
         (apply format #f string args))
   (incr! minibuffer-message-modified-tick)
@@ -168,21 +186,13 @@ available. Otherwise returns default-ticks."
                          (set! (minibuffer-message-string minibuffer) ""))))
                        (seconds->ticks minibuffer-message-timeout 1)))
 
-;; @subsection read-from-minibuffer
-;;.
-
-;; history can be #f, a symbol, or a <cursor-list>.
-;;.
-(define*-public (read-from-minibuffer prompt #:optional (initial-contents #f) #:key (read #f) (keymap minibuffer-local-map) (history (what-command-am-i?)))
-  #t)
-
-(define*-public (read-from-minibuffer prompt #:optional
-                                      (initial-contents #f)
-                                      #:key
-                                      (read #f)
-                                      (keymap minibuffer-local-map)
-                                      (history (what-command-am-i?)))
-  "history can be #f, a symbol, or a <cursor-list>."
+(define* (read-from-minibuffer prompt #:optional
+                               (initial-contents #f)
+                               #:key
+                               (read #f)
+                               (keymap minibuffer-local-map)
+                               (history (what-command-am-i?)))
+  "@var{history} can be @code{#f}, a symbol, or a @var{<cursor-list>}."
   (define (read-from-minibuffer-internal prompt read)
     (when minibuffer-reading?
       (minibuffer-message
@@ -197,39 +207,39 @@ available. Otherwise returns default-ticks."
             (hashq-set! history-symbol-map history entry))
           (set! minibuffer-history entry)))
        ((cursor-list? history)
-          (set! minibuffer-history history))
+        (set! minibuffer-history history))
        (else
         (scm-error 'invalid-argument "read-from-minibuffer" "Expecting #f, a symbol, or a <cursor-list> for history argument; instead got ~a." (list history) #f))))
     (history-insert! minibuffer-history "")
-   (emacsy-log-debug "Switching to minibuffer now.")
-   (switch-to-buffer minibuffer)
-   (delete-minibuffer-contents minibuffer)
-   (with-buffer minibuffer
-     (if initial-contents (begin (insert initial-contents)
-                                 (goto-char (point-max)))
-         (goto-char (point-min))))
-   (set! (minibuffer-prompt minibuffer) (or prompt ""))
-   (in-out
-    (set! minibuffer-reading? #t)
-    (let ((canceled? #f))
-      (catch
-        'quit-command
-        (lambda ()
-          (while minibuffer-reading?
-            (primitive-command-tick)))
-        (lambda (key . args)
-          (emacsy-log-debug "MINIBUFFER CANCELED!\n")
-          (set! canceled? #t)))
-      (if canceled?
-          (begin
-            (if (eq? (current-buffer) minibuffer)
-                (switch-to-buffer last-buffer))
-            (throw 'quit-command 'quit-read-from-minibuffer))
-          (begin
-            (history-set! minibuffer-history (minibuffer-contents))
-            (cursor-right! minibuffer-history)
-            (minibuffer-contents))))
-    (set! minibuffer-reading? #f)))
+    (emacsy-log-debug "Switching to minibuffer now.")
+    (switch-to-buffer minibuffer)
+    (delete-minibuffer-contents minibuffer)
+    (with-current-buffer minibuffer
+      (if initial-contents (begin (insert initial-contents)
+                                  (goto-char (point-max)))
+          (goto-char (point-min))))
+    (set! (minibuffer-prompt minibuffer) (or prompt ""))
+    (in-out
+     (set! minibuffer-reading? #t)
+     (let ((canceled? #f))
+       (catch
+         'quit-command
+         (lambda ()
+           (while minibuffer-reading?
+             (primitive-command-tick)))
+         (lambda (key . args)
+           (emacsy-log-debug "MINIBUFFER CANCELED!\n")
+           (set! canceled? #t)))
+       (if canceled?
+           (begin
+             (if (eq? (current-buffer) minibuffer)
+                 (switch-to-buffer last-buffer))
+             (throw 'quit-command 'quit-read-from-minibuffer))
+           (begin
+             (history-set! minibuffer-history (minibuffer-contents))
+             (cursor-right! minibuffer-history)
+             (minibuffer-contents))))
+     (set! minibuffer-reading? #f)))
 
   (let ((original-keymap #f)
         (original-history #f))
@@ -269,8 +279,7 @@ available. Otherwise returns default-ticks."
   (let ((req (length (required-arguments proc))))
     (= req 2)))
 
-;;.
-(define*-public (try-completion string collection #:optional (predicate (const #t)))
+(define* (try-completion string collection #:optional (predicate (const #t)))
   (if (procedure? collection)
       (if (readline-completer? collection)
           (try-completion
@@ -283,8 +292,7 @@ available. Otherwise returns default-ticks."
             (complete completer string)
           expansion))))
 
-;;.
-(define*-public (all-completions string collection #:optional (predicate (const #t)))
+(define* (all-completions string collection #:optional (predicate (const #t)))
   (if (procedure? collection)
       (if (readline-completer? collection)
           (all-completions
@@ -298,8 +306,7 @@ available. Otherwise returns default-ticks."
          (complete completer string)
        completions))))
 
-;;.
-(define*-public (collection->completer collection #:optional (predicate (const #t)))
+(define* (collection->completer collection #:optional (predicate (const #t)))
   (if (is-a? collection <string-completer>)
       collection
 
@@ -313,19 +320,15 @@ available. Otherwise returns default-ticks."
          (head (list-head lst nth)))
     (append tail head)))
 
-;;.
-(define*-public (completing-read prompt collection #:key predicate (const #t) (require-match? #f) (initial-input #f) (history (what-command-am-i?)) (to-string #f)) #t)
+(define* (completing-read prompt collection
+                          #:key
+                          (predicate (const #t))
+                          (require-match? #f)
+                          (initial-input #f)
+                          (history (what-command-am-i?))
+                          (to-string #f))
 
-(define*-public
-  (completing-read prompt collection
-                   #:key
-                   (predicate (const #t))
-                   (require-match? #f)
-                   (initial-input #f)
-                   (history (what-command-am-i?))
-                   (to-string #f))
-
-;;; XXX implement require-match?
+  ;; XXX implement require-match?
   (define (completing-read* collection*)
     (with-fluids ((minibuffer-completion-table collection*)
                   (minibuffer-completion-predicate predicate))
@@ -343,8 +346,7 @@ available. Otherwise returns default-ticks."
 ;;
 ;; We can do file name lookups by using the readline tab completion facilities.
 
-;;.
-(define-public (apropos-module rgx module)
+(define (apropos-module rgx module)
   "Return a list of accessible variable names for a given module."
   (apropos-fold (lambda (module name var data)
                   (cons name data))
@@ -352,10 +354,7 @@ available. Otherwise returns default-ticks."
                 rgx
                 (apropos-fold-accessible module)))
 
-;;.
-(define-public (command-completion-function text cont?) #t)
-
-(define-public command-completion-function
+(define command-completion-function
   (let ((completions '()))
     (lambda (text cont?)
       (if (not cont?)
@@ -370,11 +369,7 @@ available. Otherwise returns default-ticks."
             (begin (set! completions (cdr completions))
                    retval))))))
 
-;; We want to be able to look up file names.
-;;.
-
-;;.
-(define-public (expand-file-name file-name)
+(define (expand-file-name file-name)
   (let ((home (getenv "HOME")))
     (cond ((string-prefix? "~/" file-name) (string-append home (substring file-name 1)))
           ((equal? file-name "~") file-name)
@@ -386,14 +381,13 @@ available. Otherwise returns default-ticks."
           ((string-prefix? "~" file-name) file-name)
           (else file-name))))
 
-(define-public (contract-file-name file-name)
+(define (contract-file-name file-name)
   (let ((home (getenv "HOME")))
     (cond ((string=? file-name home) "~/")
           ((string-prefix? home file-name)
            (string-append "~" (substring file-name (string-length home))))
           (else file-name))))
 
-;;.
 (define (files-in-dir dirname)
   (let ((dir (opendir (expand-file-name dirname)))
         (file-names '()))
@@ -447,8 +441,7 @@ available. Otherwise returns default-ticks."
 (define (slash-suffix? name)
   (eq? #\/ (string-ref name (1- (string-length name)))))
 
-;;.
-(define-public (canonize-file-name name)
+(define (canonize-file-name name)
   (if (directory? (expand-file-name name))
       (cond ((slash-suffix? name) name)
             (else (string-append name "/")))
@@ -469,10 +462,9 @@ available. Otherwise returns default-ticks."
 
 (define no-dot-files (negate dot-directory?))
 
-;;.
-(define*-public (read-file-name prompt #:key dir default-file-name initial predicate history) #t)
+(define* (read-file-name prompt #:key dir default-file-name initial predicate history) #t)
 
-(define*-public
+(define*
   (read-file-name prompt #:key
                   (dir default-directory)
                   (default-file-name #f)
@@ -485,11 +477,10 @@ available. Otherwise returns default-ticks."
                    #:predicate predicate
                    #:history history))
 
-;;.
 (define-variable default-directory (canonize-file-name (getcwd))
   "The current directory.")
-;;.
-(define-public file-name-completion-function
+
+(define file-name-completion-function
   (let ((completions '()))
     (lambda (text cont?)
       (when (not cont?)
@@ -501,16 +492,13 @@ available. Otherwise returns default-ticks."
              retval)))))
 
 ;; @subsection Minibuffer History
-;;.
 
-;;.
-(define*-public (make-history #:optional (list '()) (index #f))
+(define* (make-history #:optional (list '()) (index #f))
   (make-cursor-list list (or index (length list))))
 
 (set! minibuffer-history (make-history))
 
-;;.
-(define-public (history-insert! history value)
+(define (history-insert! history value)
   (cursor-right-insert! history value)
   ;;(fluid-set! minibuffer-history
   ;;            (list-insert! (fluid-ref minibuffer-history)
@@ -518,16 +506,14 @@ available. Otherwise returns default-ticks."
   ;;                       value))
   )
 
-;;.
-(define-public (history-ref history)
+(define (history-ref history)
   (if (cursor-right? history)
    (cursor-right-ref history)
    #f)
   ;;(list-ref (fluid-ref minibuffer-history) index)
   )
 
-;;.
-(define-public (history-set! history value)
+(define (history-set! history value)
       (cursor-right-set! history value)
       ;;(if (cursor-right? history)
       ;;(cursor-right-set! history value)
@@ -537,70 +523,62 @@ available. Otherwise returns default-ticks."
   ;;  (fluid-set! minibuffer-history lst))
   value)
 
-;;.
 (define-interactive (exit-minibuffer)
   (set! minibuffer-reading? #f)
   (switch-to-buffer last-buffer))
 
 (define reset-completion #f)
-;;.
-(define-interactive (minibuffer-complete)
-  (with-buffer
-   minibuffer
-   (let* ((contents (substring (minibuffer-contents) 0 (- (point) (point-min))))
-          (expansion (try-completion
-                      contents
-                      (fluid-ref minibuffer-completion-table)
-                      (fluid-ref minibuffer-completion-predicate)))
-          (completions (all-completions
-                        contents
-                        (fluid-ref minibuffer-completion-table)
-                        (fluid-ref minibuffer-completion-predicate))))
-     (delete-region (point-min) (point-max))
-     (when reset-completion
-       (set! expansion reset-completion)
-       (set! reset-completion #f))
-     (insert expansion)
-     (cond
-      ((= 0 (length completions))
-       (minibuffer-message " [No match]"))
-      ((= 1 (length completions))
-       (minibuffer-message " [Sole completion]"))
-      ((> (length completions) 1)
-       (minibuffer-message
-        (string-concatenate
-         (list "{"
-               (regexp-substitute/global
-                #f "~"
-                (string-join (rotate-list completions *nth-match*) " | ")
-                'pre "~~" 'post)
-               "}"))))))))
 
-;;.
+(define-interactive (minibuffer-complete)
+  (with-current-buffer minibuffer
+    (let* ((contents (substring (minibuffer-contents) 0 (- (point) (point-min))))
+           (expansion (try-completion
+                       contents
+                       (fluid-ref minibuffer-completion-table)
+                       (fluid-ref minibuffer-completion-predicate)))
+           (completions (all-completions
+                         contents
+                         (fluid-ref minibuffer-completion-table)
+                         (fluid-ref minibuffer-completion-predicate))))
+      (delete-region (point-min) (point-max))
+      (when reset-completion
+        (set! expansion reset-completion)
+        (set! reset-completion #f))
+      (insert expansion)
+      (cond
+       ((= 0 (length completions))
+        (minibuffer-message " [No match]"))
+       ((= 1 (length completions))
+        (minibuffer-message " [Sole completion]"))
+       ((> (length completions) 1)
+        (minibuffer-message
+         (string-concatenate
+          (list "{"
+                (regexp-substitute/global
+                 #f "~"
+                 (string-join (rotate-list completions *nth-match*) " | ")
+                 'pre "~~" 'post)
+                "}"))))))))
+
 (define-interactive (next-match)
   (incr! *nth-match*)
   (minibuffer-complete))
 
-;;.
 (define-interactive (previous-match)
   (decr! *nth-match*)
   (minibuffer-complete))
 
-;;.
 (define-interactive (minibuffer-complete-word)
   ;; This should only complete a word.
   (minibuffer-complete))
 
-;;.
 (define-interactive (minibuffer-completion-help)
   ;; This should only complete a word.
   (message "minibuffer-complete-help NYI")
   #f)
 
 ;; Some commands for manipulating the minibuffer history.
-;;.
 
-;;.
 (define-interactive (previous-history-element #:optional (n 1))
   (define (previous-history-element* n)
     (cond
@@ -625,7 +603,7 @@ available. Otherwise returns default-ticks."
   ;;
   (history-set! minibuffer-history (minibuffer-contents))
   (previous-history-element* n)
-(with-buffer minibuffer (goto-char (point-min)))
+(with-current-buffer minibuffer (goto-char (point-min)))
 (delete-minibuffer-contents minibuffer)
 (insert (history-ref minibuffer-history))
 (format #t "minibuffer-history ~a~%" minibuffer-history)
@@ -643,7 +621,7 @@ available. Otherwise returns default-ticks."
   ;;         (minibuffer-message " [Beginning of history; no preceding item]"))
   ;;        (else
   ;;         (history-set! i (minibuffer-contents))
-  ;;         (with-buffer minibuffer
+  ;;         (with-current-buffer minibuffer
   ;;         (goto-char (point-min)))
   ;;         (delete-minibuffer-contents minibuffer)
   ;;         (insert (list-ref history j))
@@ -652,10 +630,8 @@ available. Otherwise returns default-ticks."
 
 (define-interactive (next-history-element #:optional (n 1))
   (previous-history-element (- n)))
+
 ;;; We want to be able to move around the buffer as well.
-;;;
-;;;
-;;; <minibuffer:keymap>=
 (define-key minibuffer-local-map "C-f" 'forward-char)
 (define-key minibuffer-local-map "M-f" 'forward-word)
 (define-key minibuffer-local-map "C-b" 'backward-char)
@@ -675,7 +651,7 @@ available. Otherwise returns default-ticks."
 (define-key minibuffer-local-map "M-n" 'next-history-element)
 (define-key minibuffer-local-map "M-p" 'previous-history-element)
 (define-key minibuffer-local-map "C-g" 'keyboard-quit)
-;;; <minibuffer:keymap>=
+
 (define minibuffer-local-completion-map
   (let ((kmap (make-keymap minibuffer-local-map)))
     ;(define-key kmap "SPC" 'minibuffer-complete-word)
@@ -683,11 +659,9 @@ available. Otherwise returns default-ticks."
     (define-key kmap "?"   'minibuffer-completion-help)
     (define-key kmap "C-s" 'next-match)
     (define-key kmap "C-r" 'previous-match)))
+
 ;;; Whenever the minibuffer is being used, we want to show it instead of
 ;;; the echo area, so we add some hooks.
-;;;
-;;;
-;;; <minibuffer:process>=
 (add-hook! (buffer-enter-hook minibuffer)
            (lambda ()
              (emacsy-log-debug "Enter minibuffer!\n")

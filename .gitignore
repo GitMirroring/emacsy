@@ -28,6 +28,8 @@ TAGS
 /libtool
 /pre-inst-env
 
+/guile-filter-doc-snarfage
+/emacsy/c-tokenize.c
 /emacsy/emacsy.pc
 /hello-emacsy
 /emacsy-webkit-gtk

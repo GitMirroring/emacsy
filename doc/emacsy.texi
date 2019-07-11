@@ -97,21 +97,23 @@ Hello Emacsy
 Api
 
 * C Api::
-* Emacsy Facade::
-* Event::
-* Keymap::
-* Command::
-* Block::
-* KLECL::                  Key-Lookup-Execute-Command-Loop
-* Kbd-Macro::              Keyboard Macros
-* Buffer::
-* Text::
-* Minibuffer::
-* Core::
-* Advice::
-* Window::                 Window module (optional)
-* Help::
-* Self-doc::               Self-documentation
+* emacsy emacsy::
+* emacsy event::
+* emacsy keymap::
+* emacsy command::
+* emacsy block::
+* emacsy klecl::                  Key-Lookup-Execute-Command-Loop
+* emacsy kbd-macro::              Keyboard Macros
+* emacsy buffer::
+* emacsy mru-stack::
+* emacsy text::
+* emacsy minibuffer::
+* emacsy core::
+* emacsy advice::
+* emacsy window::                 Window module (optional)
+* emacsy help::
+* emacsy self-doc::               Self-documentation
+* emacsy introspection::          Awareness, awareness, awareness
 
 Contributing
 
@@ -621,21 +623,23 @@ keymaps, and commands.  Let's begin with events.
 
 @menu
 * C Api::
-* Emacsy Facade::
-* Event::
-* Keymap::
-* Command::
-* Block::
-* KLECL::                  Key-Lookup-Execute-Command-Loop
-* Kbd-Macro::              Keyboard Macros
-* Buffer::
-* Text::
-* Minibuffer::
-* Core::
-* Advice::
-* Window::                 Window module (optional)
-* Help::
-* Self-doc::               Self-documentation
+* emacsy emacsy::
+* emacsy event::
+* emacsy keymap::
+* emacsy command::
+* emacsy block::
+* emacsy klecl::                  Key-Lookup-Execute-Command-Loop
+* emacsy kbd-macro::              Keyboard Macros
+* emacsy buffer::
+* emacsy mru-stack::
+* emacsy text::
+* emacsy minibuffer::
+* emacsy core::
+* emacsy advice::
+* emacsy window::                 Window module (optional)
+* emacsy help::
+* emacsy self-doc::               Self-documentation
+* emacsy introspection::          Awareness, awareness, awareness
 @end menu
 
 @include api.texi

@@ -26,8 +26,7 @@
 
 ;;; Commentary:
 
-;; @node Introspection
-;; @section Introspection
+;;@section emacsy introspection
 
 ;;; Code:
 

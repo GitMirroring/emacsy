@@ -19,19 +19,18 @@
 
 ;;; Commentary:
 
-;; @node Self-doc
-;; @section Self-doc
+;;@section emacsy self-doc
 
-;; Emacs offers a fantastic comprehensive help system.  Emacsy intends to
-;; replicate most of this functionality.  One distinction that would be
-;; nice to make is to partition Scheme values into procedures, variables,
-;; and parameters.  In Scheme, all these kinds of values are the handled
-;; the same way.  In Emacs, each are accessible by the help system
-;; distinctly.  For instance, [[C-h f]] looks up functions, [[C-h v]]
-;; looks up variables.  In addition to defining what kind of value a
-;; variable holds, this also allows one to include documentation for
-;; values which is not included in Guile Scheme by default. (XXX fact
-;; check.)
+;;Emacs offers a fantastic comprehensive help system.  Emacsy intends to
+;;replicate most of this functionality.  One distinction that would be
+;;nice to make is to partition Scheme values into procedures, variables,
+;;and parameters.  In Scheme, all these kinds of values are the handled
+;;the same way.  In Emacs, each are accessible by the help system
+;;distinctly.  For instance, [[C-h f]] looks up functions, [[C-h v]]
+;;looks up variables.  In addition to defining what kind of value a
+;;variable holds, this also allows one to include documentation for
+;;values which is not included in Guile Scheme by default. (XXX fact
+;;check.)
 
 ;;; Code:
 (define-module (emacsy self-doc)
@@ -115,7 +114,6 @@ of the interfaces it includes (up to a given depth)."
       (breadth-first-search (list module 0) done? expander)
       results))
 
-;;.
 (define-syntax define-variable
   (syntax-rules ()
     ((define-variable name value documentation)
@@ -130,7 +128,6 @@ of the interfaces it includes (up to a given depth)."
     ((define-variable name value)
      (define-variable name value ""))))
 
-;;.
 (define-syntax define-documentation
   (syntax-rules ()
     ((define-documentation name documentation)

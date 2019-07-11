@@ -103,205 +103,292 @@ Attempt to load a module.  Returns 0 if no errors, and non-zero otherwise.
 Convert integer @var{flags} to a list of symbols.
 @end deffn
 
-@c snarfed from emacsy/emacsy.c:270
+@c snarfed from emacsy/emacsy.c:271
 @deftypefn {C Function}  SCM scm_c_emacsy_ref (char const* name)
 Ref @var{name} from emacsy module.
 @end deftypefn
 
-@node Emacsy Facade
-@section Emacsy Facade
+modifier-key-flags->list
+@c snarfed from emacsy/emacsy.c:262
+@deffn {Scheme Procedure} modifier-key-flags->list flags
+Convert an integer of modifier key flags to a list of symbols.
+@end deffn
+@c %**start of header
+@c %**end of header
 
+@node emacsy emacsy
+@section emacsy emacsy
 So that users of our library don't have to import all of our nicely
 partitioned modules individually, we'll expose a facade module that
 re-exports all of the public interfaces for each module.  Just use
+
 @example
   (use-modules (emacsy emacsy))
 @end example
+
 or
+
 @example
   #:use-module (emacsy emacsy)
 @end example
 
+@c %**start of header
+@c %**end of header
 
-@node Event
-@section Event
-
+@node emacsy event
+@section emacsy event
 One of the idioms we want to capture from Emacs is this.
 
 @verbatim
   (define-key global-map "M-f" 'some-command)
 @end verbatim
 
-They [[keymap]] and [[command]] module will deal with most of the
-above, except for the [[kbd]] procedure.  That's something events will
-be concerned with.  One may define a converter for a [[kbd-entry]] to
-an event of the proper type.  Note that a [[kbd-string]] is broken
-into multiple [[kbd-entries]] on whitespace boundaries, e.g., ``C-x
-C-f'' is a [[kbd-string]] that when parsed becomes two [[kbd-entries]]
-``C-x'' and ``C-f''.
+They [[keymap]] and [[command]] module will deal with most of the above,
+except for the [[kbd]] procedure.  That's something events will be
+concerned with.  One may define a converter for a [[kbd-entry]] to an
+event of the proper type.  Note that a [[kbd-string]] is broken into
+multiple [[kbd-entries]] on whitespace boundaries, e.g., ``C-x C-f'' is
+a [[kbd-string]] that when parsed becomes two [[kbd-entries]] ``C-x''
+and ``C-f''.
 
+@anchor{emacsy event define-kbd-converter}@defspec define-kbd-converter (name args ...) expr ...
+@defspecx define-kbd-converter name value
+@end defspec
 
-@c snarfed from emacsy/event.scm:63
-@deftp {Class} <event>
+@anchor{emacsy event <event>}@deftp Class <event>
 Basic event class.
+
 @end deftp
 
-@c snarfed from emacsy/event.scm:68
-@deftp {Class} <modifier-key-event>
-Event to capture key strokes, including the modifier keys.
+@anchor{emacsy event discrete-event?}@deffn Generic discrete-event?
+@end deffn
+
+@deffn Method discrete-event?
+@end deffn
+
+@deffn Method discrete-event?
+@end deffn
+
+@deffn Method discrete-event?
+@end deffn
+
+@deffn Method discrete-event?
+@end deffn
+
+@deffn Method discrete-event?
+@end deffn
+
+@deffn Method discrete-event?
+@end deffn
+
+@anchor{emacsy event time}@deffn Generic time
+@end deffn
+
+@deffn Method time
+@end deffn
+
+@deffn Method time
+@end deffn
+
+@deffn Method time
+@end deffn
+
+@deffn Method time
+@end deffn
+
+@deffn Method time
+@end deffn
+
+@deffn Method time
+@end deffn
+
+@anchor{emacsy event <modifier-key-event>}@deftp Class <modifier-key-event>
+Event for capturing modifier keys.
+
 @end deftp
 
-@c snarfed from emacsy/event.scm:72
-@deftp {Class} <key-event>
-Event to capture key strokes, including the modifier keys.
+@anchor{emacsy event modifier-keys}@deffn Generic modifier-keys
+@end deffn
+
+@deffn Method modifier-keys
+@end deffn
+
+@deffn Method modifier-keys
+@end deffn
+
+@deffn Method modifier-keys
+@end deffn
+
+@deffn Method modifier-keys
+@end deffn
+
+@anchor{emacsy event <key-event>}@deftp Class <key-event>
+Event for capturing key strokes, including the modifier keys.
+
 @end deftp
 
-@c snarfed from emacsy/event.scm:77
-@deftp {Class} <mouse-event>
-Event to capture mouse events.
+@anchor{emacsy event command-char}@deffn Generic command-char
+@end deffn
+
+@deffn Method command-char
+@end deffn
+
+@anchor{emacsy event <mouse-event>}@deftp Class <mouse-event>
+Event for capturing mouse events.
+
 @end deftp
 
-@c snarfed from emacsy/event.scm:82
-@deftp {Class} <drag-mouse-event>
-Event to capture mouse drag events.
-@end deftp
+@anchor{emacsy event position}@deffn Generic position
+@end deffn
 
-@c snarfed from emacsy/event.scm:88
-@deftp {Class} <dummy-event>
-@c This should probably be placed in the [[kbd-macro]] module.
-@end deftp
+@deffn Method position
+@end deffn
 
-@c snarfed from emacsy/event.scm:91
-@defvar kbd-converter-functions
-Now we have the function [[kbd-entry->key-event]].  [[kbd]] needs to
-know about this and any other converter function.  So let's register it.
+@deffn Method position
+@end deffn
+
+@anchor{emacsy event button}@deffn Generic button
+@end deffn
+
+@deffn Method button
+@end deffn
+
+@deffn Method button
+@end deffn
+
+@anchor{emacsy event state}@deffn Generic state
+@end deffn
+
+@deffn Method state
+@end deffn
+
+@deffn Method state
+@end deffn
+
+@anchor{emacsy event <mouse-drag-event>}@defvar <mouse-drag-event>
+[unbound!]
 @end defvar
 
-@c snarfed from emacsy/event.scm:102
-@deffn {Scheme Procedure} kbd-entry->key-event kbd-entry
-Let's write the converter for the [[<key-event>]] class that will
-accept the same kind of strings that Emacs does.  If the [[kbd-entry]]
-does not match the event-type, we return false [[#f]].
+@anchor{emacsy event strip-off-modifier-keys}@defun strip-off-modifier-keys kbd-entry
+Parse the kbd-entry and strip off the modifier-keys and return the
+kbd-entry and a list of modifier keys.
+
+@end defun
+
+@anchor{emacsy event modifier-char->symbol}@defun modifier-char->symbol char
+@end defun
+
+@anchor{emacsy event register-kbd-converter}@defun register-kbd-converter function-name function
+@end defun
+
+@anchor{emacsy event kbd}@defun kbd key-string [canonical?]
+@end defun
+
+@anchor{emacsy event kbd->events}@defun kbd->events kbd-string
+@end defun
+
+@anchor{emacsy event canonize-event!}@deffn Generic canonize-event!
 @end deffn
 
-@c snarfed from emacsy/event.scm:124
-@deffn {Scheme Procedure} modifier-char->symbol char
-For the modifier keys, we are going to emulate Emacs to a fault.
+@deffn Method canonize-event!  (@var{event} @code{<event>})
 @end deffn
 
-@c snarfed from emacsy/event.scm:140
-@deffn {Scheme Procedure} register-kbd-converter function-name function
-
+@deffn Method canonize-event!  (@var{event} @code{<mouse-event>})
 @end deffn
 
-@c snarfed from emacsy/event.scm:159
-@deffn {Scheme Procedure} kbd->events kbd-string
-
+@deffn Method canonize-event!  (@var{event} @code{<key-event>})
 @end deffn
 
-@c snarfed from emacsy/event.scm:163
-@deffn {Scheme Procedure} canonize-event! (event <key-event>)
-
+@anchor{emacsy event event->kbd}@deffn Generic event->kbd
 @end deffn
 
-@c snarfed from emacsy/event.scm:167
-@deffn {Scheme Procedure} event->kbd (event <key-event>)
-Now we convert the [[<key-event>]] back to a [[kbd-entry]].
+@deffn Method event->kbd  (@var{event} @code{<event>})
 @end deffn
 
-@c snarfed from emacsy/event.scm:171
-@deffn {Scheme Procedure} event->kbd (event <modifier-key-event>)
-
+@deffn Method event->kbd  (@var{event} @code{<mouse-event>})
 @end deffn
 
-@c snarfed from emacsy/event.scm:175
-@deffn {Scheme Procedure} modifier-symbol->char sym
-Instead of using [[define-generic]] I've written a convenience macro
-[[define-generic-public]] that exports the symbol to the current
-module.  This mimics the functionality of [[define-public]].  In
-general, any *-public macro will export the symbol or syntax to the
+@deffn Method event->kbd  (@var{event} @code{<modifier-key-event>})
 @end deffn
 
-@c snarfed from emacsy/event.scm:191
-@deffn {Scheme Procedure} write (obj <key-event>) port
-Display the @var{<key-event>} in a nice way.
+@deffn Method event->kbd  (@var{event} @code{<key-event>})
 @end deffn
 
-@c snarfed from emacsy/event.scm:211
-@deffn {Scheme Procedure} kbd-entry->mouse-event kbd-entry
-The @var{kbd-entry} for mouse events is similar to key events.  The
-regular expression is
-@verb{@^(([ACHMsS]-)*)((up-|down-|drag-)?mouse-([123]))\$@}.
-@end deffn
+@anchor{emacsy event modifier-symbol->char}@defun modifier-symbol->char sym
+@end defun
 
-@c snarfed from emacsy/event.scm:239
-@deffn {Scheme Procedure} up-mouse-event? e
+@anchor{emacsy event event?}@defun event? obj
+@end defun
 
-@end deffn
+@anchor{emacsy event key-event?}@defun key-event? obj
+@end defun
 
-@c snarfed from emacsy/event.scm:243
-@deffn {Scheme Procedure} down-mouse-event? e
+@anchor{emacsy event mouse-event?}@defun mouse-event? obj [of-state]
+@end defun
 
-@end deffn
+@anchor{emacsy event up-mouse-event?}@defun up-mouse-event? e
+@end defun
 
-@c snarfed from emacsy/event.scm:247
-@deffn {Scheme Procedure} drag-mouse-event? e
+@anchor{emacsy event down-mouse-event?}@defun down-mouse-event? e
+@end defun
 
-@end deffn
+@anchor{emacsy event drag-mouse-event?}@defun drag-mouse-event? e
+@end defun
 
-@c snarfed from emacsy/event.scm:251
-@deffn {Scheme Procedure} click-mouse-event? e
+@anchor{emacsy event click-mouse-event?}@defun click-mouse-event? e
+@end defun
 
-@end deffn
+@anchor{emacsy event motion-mouse-event?}@defun motion-mouse-event? e
+@end defun
 
-@c snarfed from emacsy/event.scm:255
-@deffn {Scheme Procedure} motion-mouse-event? e
+@anchor{emacsy event <dummy-event>}@deftp Class <dummy-event>
+@end deftp
 
-@end deffn
+@c %**start of header
+@c %**end of header
 
-@node Keymap
-@section Keymap
-
+@node emacsy keymap
+@section emacsy keymap
 The keymap stores the mapping between key strokes---or events---and
-commands.  Emacs uses lists for its representation of keymaps. Emacsy
+commands.  Emacs uses lists for its representation of keymaps.  Emacsy
 instead uses a class that stores entries in a hash table.  Another
-difference for Emacsy is that it does not convert @verb{|S-C-a|} to a
-different representation like @verb{|[33554433]|}; it leaves it as a
+difference for Emacsy is that it does not convert @code{S-C-a} to a
+different representation like @code{[33554433]}; it leaves it as a
 string that is expected to be turned into a canonical representation
 ``C-A''.
 
 Here is an example of the keymap representation in Emacs.
 
 @verbatim
-> (let ((k (make-sparse-keymap)))
+  (let ((k (make-sparse-keymap)))
     (define-key k "a"         'self-insert-command)
     (define-key k "<mouse-1>" 'mouse-drag-region)
     (define-key k "C-x C-f"   'find-file-at-point)
     k)
 
-(keymap
- (24 keymap
-     (6 . find-file-at-point))
- (mouse-1 . mouse-drag-region)
- (97 . self-insert-command))
+ (keymap
+  (24 keymap
+      (6 . find-file-at-point))
+  (mouse-1 . mouse-drag-region)
+  (97 . self-insert-command))
 @end verbatim
 
 When I initially implemented Emacsy, I replicated Emacs' keymap
 representation, but I realized it wasn't necessary.  And it seems
 preferrable to make the representation more transparent to casual
-inspection.  Also, Emacsy isn't directly responsible for the
-conversion of keyboard events into [[key-event]]s---that's a lower
-level detail that the embedding application must handle.  Here is the
-same keymap as above but in Emacsy.
+inspection.  Also, Emacsy isn't directly responsible for the conversion
+of keyboard events into [[key-event]]s---that's a lower level detail
+that the embedding application must handle.  Here is the same keymap as
+above but in Emacsy.
 
 @verbatim
-> (let ((k (make-keymap)))
+  (let ((k (make-keymap)))
     (define-key k "a"       'self-insert-command)
     (define-key k "mouse-1" 'mouse-drag-region)
     (define-key k "C-x C-f" 'find-file-at-point)
     k)
 
-#<keymap
+ #<keymap
   a self-insert-command
   C-x #<keymap
         C-f find-file-at-point>
@@ -313,67 +400,45 @@ representation looks slightly different too.  For one thing it's not a
 list.
 
 @c \todo[inline]{Justify decisions that deviate from Emacs' design.}
-
 Our keymap class has a hashtable of entries and possibly a parent
 keymap.
 
-
-@c snarfed from emacsy/keymap.scm:89
-@deftp {Class} <keymap>
-
+@anchor{emacsy keymap <keymap>}@deftp Class <keymap>
 @end deftp
 
-@c snarfed from emacsy/keymap.scm:93
-@deffn {Scheme Procedure} lookup-key keymap keys  #:optional (follow-parent? #t)
+@anchor{emacsy keymap lookup-key}@defun lookup-key keymap keys [follow-parent?]
+@end defun
 
-@end deffn
+@anchor{emacsy keymap lookup-key?}@defun lookup-key? keymap keyspec [keymap-ok?]
+@end defun
 
-@c snarfed from emacsy/keymap.scm:103
-@deffn {Scheme Procedure} lookup-key? keymap keyspec  #:optional (keymap-ok? #f)
+@anchor{emacsy keymap define-key}@defun define-key keymap key-list-or-string symbol-or-procedure-or-keymap
+@end defun
 
-@end deffn
+@anchor{emacsy keymap keymap?}@defun keymap? obj
+@end defun
 
-@c snarfed from emacsy/keymap.scm:117
-@deffn {Scheme Procedure} define-key keymap key-list-or-string symbol-or-procedure-or-keymap
+@anchor{emacsy keymap make-keymap}@defun make-keymap [parent]
+@end defun
 
-@end deffn
+@anchor{emacsy keymap lookup-key-entry?}@defun lookup-key-entry? result
+@end defun
 
-@c snarfed from emacsy/keymap.scm:125
-@deffn {Scheme Procedure} keymap? obj
+@c %**start of header
+@c %**end of header
 
-@end deffn
-
-@c snarfed from emacsy/keymap.scm:129
-@deffn {Scheme Procedure} make-keymap  #:optional (parent #f)
-
-@end deffn
-
-@c snarfed from emacsy/keymap.scm:133
-@deffn {Scheme Procedure} write (obj <keymap>) port
-
-@end deffn
-
-@c snarfed from emacsy/keymap.scm:137
-@deffn {Scheme Procedure} write-keymap obj port  #:optional (keymap-print-prefix 0)
-
-@end deffn
-
-@c snarfed from emacsy/keymap.scm:141
-@deffn {Scheme Procedure} lookup-key-entry? result
-
-@end deffn
-
-@node Command
-@section Command
-
+@node emacsy command
+@section emacsy command
 @quotation
-If words of command are not clear and distinct, if orders are not thoroughly understood, then the general is to blame.
+If words of command are not clear and distinct, if orders are not
+thoroughly understood, then the general is to blame.
+
 @author Sun Tzu
 @end quotation
 
 The command module is responsible for a couple things.  In Emacs one
-defines commands by using the special form [[(interactive)]] within
-the body of the procedure.  Consider this simple command.
+defines commands by using the special form [[(interactive)]] within the
+body of the procedure.  Consider this simple command.
 
 @verbatim
 (defun hello-command ()
@@ -391,1404 +456,1134 @@ below.
 
 One deviation from Emacs I want to see within Emacsy is to have the
 commands be more context sensitive.  To illustrate the problem when I
-hit @verb{|M-x TAB TAB|} it autocompletes all the available commands
-into a buffer.  In my case that buffer contains 4,840 commands.  This
-doesn't seem to hurt command usability, but it does hurt the command
+hit @code{M-x TAB TAB} it autocompletes all the available commands into
+a buffer.  In my case that buffer contains 4,840 commands.  This doesn't
+seem to hurt command usability, but it does hurt the command
 discoverability.
 
-I want Emacsy to have command sets that are analogous to keymaps.
-There will be a global command set [[global-cmdset]] similar to the
-global keymap [[global-map]].  And in the same way that major and
-minor modes may add keymaps to a particular buffer, so too may they
-add command maps.
+I want Emacsy to have command sets that are analogous to keymaps.  There
+will be a global command set [[global-cmdset]] similar to the global
+keymap [[global-map]].  And in the same way that major and minor modes
+may add keymaps to a particular buffer, so too may they add command
+maps.
 
-@c \todo[inline]{Figure out where to look up any given
-@c  function/variable using this kind of code (apropos-internal
-@c  "\^emacsy.*").  Refer to ice-9 readline package for an example of
-@c  its usage.}
+The class holds the entries, a string completer for tab completion, and
+potentially a parent command map.
 
-The class holds the entries, a string completer for tab completion,
-and potentially a parent command map.
+@subsection Determine Interactivity
+We would like to be able to determine within the command procedure's
+body whether the command has been called interactively, by the user's
+key press, or by a keyboard macro or another procedure call.  The best
+way I can think to do this is to have a means of answering the following
+questions: 1) What command am I in? 2) What is the current interactive
+command?
 
-@c \todo[inline]{Wouldn't this better be thought of as a command set
-@c  rather than map.  Also, having it as a map means there could be two
-@c  different implementations of the command; the one referred to by the
-@c  procedure, and the one referred to in the map.  They could be become
-@c  unsynchronized.}
+Determining the current command is not that difficult.  That's generally
+set by the [[this-command]] variable.  However, determining what command
+I am in is a little troublesome.  One can examine the stack and look for
+the first procedure that has some property associated with commands.
 
-
-@c snarfed from emacsy/command.scm:89
-@deffn {Scheme Procedure} module-command-interface mod
-
-@end deffn
-
-@c snarfed from emacsy/command.scm:93
-@deffn {Scheme Procedure} module-export-command! m names
-
-@end deffn
-
-@c snarfed from emacsy/command.scm:97
-
-
-@c snarfed from emacsy/command.scm:101
-
-
-@c snarfed from emacsy/command.scm:107
-
-
-@c snarfed from emacsy/command.scm:111
-
-
-@c snarfed from emacsy/command.scm:125
-@defvar in-what-command
-
-@end defvar
-
-@c snarfed from emacsy/command.scm:128
-@defvar this-command
-
-@end defvar
-
-@c snarfed from emacsy/command.scm:131
-@defvar last-command
-
-@end defvar
-
-@c snarfed from emacsy/command.scm:134
-@defvar kill-rogue-coroutine?
-
-@end defvar
-
-@c snarfed from emacsy/command.scm:137
-@defvar seconds-to-wait-for-yield
-
-@end defvar
-
-@c snarfed from emacsy/command.scm:140
-@defvar this-interactive-command
-
-@end defvar
-
-@c snarfed from emacsy/command.scm:143
-@deffn {Scheme Procedure} command-contains? (cmap <command-set>) command-symbol
-We have accessors for adding, removing, and testing what's in the
-set. Note that the parent set is never mutated.
-@end deffn
-
-@c snarfed from emacsy/command.scm:148
-@deffn {Scheme Procedure} command-add! (cmap <command-set>) command-symbol
-
-@end deffn
-
-@c snarfed from emacsy/command.scm:152
-@deffn {Scheme Procedure} command-remove! (cmap <command-set>) command-symbol
-
-@end deffn
-
-@c snarfed from emacsy/command.scm:156
-@deffn {Scheme Procedure} register-interactive name proc
-
-@end deffn
-
-@c snarfed from emacsy/command.scm:160
-@deffn {Scheme Procedure} command->proc command
-
-@end deffn
-
-@c snarfed from emacsy/command.scm:164
-@deffn {Scheme Procedure} command-name command
-
-@end deffn
-
-@c snarfed from emacsy/command.scm:168
-@deffn {Scheme Procedure} command? object
-
-@end deffn
-
-@c snarfed from emacsy/command.scm:187
-@deffn {Scheme Procedure} set-command-properties! proc  #:optional (name #f)
-
-@end deffn
-
-@c snarfed from emacsy/command.scm:190
-@deffn {Scheme Procedure} what-command-am-i?
-
-@end deffn
-
-@c snarfed from emacsy/command.scm:194
-@deffn {Scheme Procedure} command-execute command . args
-
-@end deffn
-
-@c snarfed from emacsy/command.scm:198
-@deffn {Scheme Procedure} call-interactively command . args
-
-@end deffn
-
-@c snarfed from emacsy/command.scm:202
-@deffn {Scheme Procedure} called-interactively?  #:optional (kind (quote any))
-
-@end deffn
-
-@node Block
-@section Block
-
-
-@c snarfed from emacsy/block.scm:32
-
-
-@c snarfed from emacsy/block.scm:36
-@deftp {Class} <blocking-continuation>
-We're going to capture these blocking continuations into a class.
+@anchor{emacsy command <command-set>}@deftp Class <command-set>
 @end deftp
 
-@c snarfed from emacsy/block.scm:46
-@defvar blocking-continuations
-[[call-blockable]] will handle any aborts to the [['block]] prompt.
-If the thunk aborts, it adds an instance of the class
-[[<blocking-continuation>]] to a list of such instances.
+@anchor{emacsy command global-cmdset}@defvar global-cmdset
 @end defvar
 
-@c snarfed from emacsy/block.scm:55
-@deffn {Scheme Procedure} block-yield
+@anchor{emacsy command in-what-command}@defvar in-what-command
+@end defvar
 
+@anchor{emacsy command kill-rogue-coroutine?}@defvar kill-rogue-coroutine?
+@end defvar
+
+@anchor{emacsy command last-command}@defvar last-command
+@end defvar
+
+@anchor{emacsy command seconds-to-wait-for-yield}@defvar seconds-to-wait-for-yield
+@end defvar
+
+@anchor{emacsy command this-command}@defvar this-command
+@end defvar
+
+@anchor{emacsy command this-interactive-command}@defvar this-interactive-command
+@end defvar
+
+@anchor{emacsy command command-add!}@deffn Generic command-add!
 @end deffn
 
-@c snarfed from emacsy/block.scm:59
-@deffn {Scheme Procedure} call-blockable thunk
-
+@deffn Method command-add!  (@var{cmap} @code{<command-set>}) (@var{command-symbol} @code{<top>})
 @end deffn
 
-@c snarfed from emacsy/block.scm:65
-@deffn {Scheme Procedure} block-tick
-To possibly resume these continuations, we're going to call
-[[block-tick]].  Additionally, continuations come in two flavors:
-serial and non-serial.  The constraints on resuming are different.  A
-non-serial block can be resumed whenever the
-[[continue-when?]]
-thunk return true.  A
-serial block, however, will only be resumed after every other serial
-block that has a greater number, meaning more recent, has been
-resumed.
+@anchor{emacsy command command-contains?}@deffn Generic command-contains?
 @end deffn
 
-@c snarfed from emacsy/block.scm:80
-@deffn {Scheme Procedure} blocking?
-
+@deffn Method command-contains?  (@var{cmap} @code{<command-set>}) (@var{command-symbol} @code{<top>})
 @end deffn
 
-@c snarfed from emacsy/block.scm:84
-@deffn {Scheme Procedure} maybe-continue (obj <blocking-continuation>)
-
+@anchor{emacsy command command-remove!}@deffn Generic command-remove!
 @end deffn
 
-@c snarfed from emacsy/block.scm:88
-@deffn {Scheme Procedure} block-until condition-thunk  #:optional (serial? #f)
-In addition to simply yielding we can block until a particular
-condition is met.
+@deffn Method command-remove!  (@var{cmap} @code{<command-set>}) (@var{command-symbol} @code{<top>})
 @end deffn
 
-@c snarfed from emacsy/block.scm:93
-@deffn {Scheme Procedure} block-while condition-thunk  #:optional (serial? #f)
-And if we have [[block-until]], it's easy to write
-[[block-while]].
+@anchor{emacsy command commands}@deffn Generic commands
 @end deffn
 
-@c snarfed from emacsy/block.scm:98
-@deffn {Scheme Procedure} block-kill (obj <blocking-continuation>)
-Sometimes we may just want to kill a blocking continuation.  One could
-just forget the reference and let it be garbage collected.  Here,
-we're going to throw an exception such that whatever the continuation
-was doing can potentially be cleaned up.
+@deffn Method commands
 @end deffn
 
-@node KLECL
-@section KLECL
+@anchor{emacsy command completer}@deffn Generic completer
+@end deffn
 
+@deffn Method completer
+@end deffn
+
+@anchor{emacsy command define-cmd}@defspec define-cmd
+@end defspec
+
+@anchor{emacsy command define-interactive}@defspec define-interactive (name . args) . body
+@defspecx define-interactive name value
+@end defspec
+
+@anchor{emacsy command export-command}@defspec export-command name ...
+@end defspec
+
+@anchor{emacsy command lambda-cmd}@defspec lambda-cmd args . body
+@end defspec
+
+@anchor{emacsy command call-interactively}@defun call-interactively command . args
+@end defun
+
+@anchor{emacsy command called-interactively?}@defun called-interactively? [kind]
+@end defun
+
+@anchor{emacsy command command->proc}@defun command->proc command
+@end defun
+
+@anchor{emacsy command command-execute}@defun command-execute command . args
+@end defun
+
+@anchor{emacsy command command-name}@defun command-name command
+@end defun
+
+@anchor{emacsy command command?}@defun command? object
+@end defun
+
+@anchor{emacsy command module-command-interface}@defun module-command-interface mod
+@end defun
+
+@anchor{emacsy command module-export-command!}@defun module-export-command! m names
+@end defun
+
+@anchor{emacsy command register-interactive}@defun register-interactive name proc
+@end defun
+
+@anchor{emacsy command what-command-am-i?}@defun what-command-am-i?
+@end defun
+
+@c %**start of header
+@c %**end of header
+
+@node emacsy block
+@section emacsy block
+@anchor{emacsy block with-blockable}@defspec with-blockable e ...
+@end defspec
+
+@anchor{emacsy block no-blocking-continuations-hook}@defvar no-blocking-continuations-hook
+@end defvar
+
+@anchor{emacsy block block-yield}@defun block-yield
+@end defun
+
+@anchor{emacsy block call-blockable}@defun call-blockable thunk
+@end defun
+
+@anchor{emacsy block block-tick}@defun block-tick
+@end defun
+
+@anchor{emacsy block blocking?}@defun blocking?
+@end defun
+
+@anchor{emacsy block block-until}@defun block-until condition-thunk [serial?]
+@end defun
+
+@anchor{emacsy block block-while}@defun block-while condition-thunk [serial?]
+@end defun
+
+@anchor{emacsy block block-kill}@deffn Generic block-kill
+@end deffn
+
+@deffn Method block-kill  (@var{obj} @code{<blocking-continuation>})
+@end deffn
+
+@c %**start of header
+@c %**end of header
+
+@node emacsy klecl
+@section emacsy klecl
 @quotation
 A box without hinges, key, or lid, yet golden treasure inside is hid.
+
 @author The Hobbit -- J. R. R. Tolkien
 @end quotation
 
 We finally have all the pieces to properly build the KLECL.  First, we
 have to accept input.
 
+@subsection emacsy-event
+The embedding application will handle the actual IO, but it passes
+events to Emacsy for processing which are stored in a queue.
 
-@c snarfed from emacsy/klecl.scm:53
-@defvar event-queue
+We have finished the KLECL.  Note that although we have used Emacs-like
+function names, we have not implemented the Emacs-like UI yet.  We have
+not defined any default key bindings.  I want to encourage people to
+explore different user interfaces based on the KLECL, and one can start
+from this part of the code.  If one wanted to create a modal UI, one
+could use the [[(emacsy klecl)]] module and not have to worry about any
+``pollution'' of Emacs-isms.
 
+@anchor{emacsy klecl command-loop}@defun command-loop [continue-pred]
+Iterate with command-tick and handle errors.
+
+@end defun
+
+@anchor{emacsy klecl event-queue}@defvar event-queue
 @end defvar
 
-@c snarfed from emacsy/klecl.scm:56
-@defvar read-event-hook
-
+@anchor{emacsy klecl read-event-hook}@defvar read-event-hook
 @end defvar
 
-@c snarfed from emacsy/klecl.scm:59
-@defvar emacsy-interactive?
-
+@anchor{emacsy klecl emacsy-interactive?}@defvar emacsy-interactive?
 @end defvar
 
-@c snarfed from emacsy/klecl.scm:62
-With the command loop I've also adopted a prefix of [[primitive-]]
-which signifies that it does not do any error handling.  The command
-loop sets up a fair amount of state.
-
-@c snarfed from emacsy/klecl.scm:67
-@defvar this-command-event
-
+@anchor{emacsy klecl this-command-event}@defvar this-command-event
 @end defvar
 
-@c snarfed from emacsy/klecl.scm:70
-@defvar last-command-event
-
+@anchor{emacsy klecl last-command-event}@defvar last-command-event
 @end defvar
 
-@c snarfed from emacsy/klecl.scm:73
-@defvar pre-command-hook
-
+@anchor{emacsy klecl pre-command-hook}@defvar pre-command-hook
 @end defvar
 
-@c snarfed from emacsy/klecl.scm:76
-@defvar post-command-hook
-
+@anchor{emacsy klecl post-command-hook}@defvar post-command-hook
 @end defvar
 
-@c snarfed from emacsy/klecl.scm:79
-@defvar emacsy-ran-undefined-command?
-
+@anchor{emacsy klecl emacsy-ran-undefined-command?}@defvar emacsy-ran-undefined-command?
 @end defvar
 
-@c snarfed from emacsy/klecl.scm:82
-@defvar command-loop-count
-Each command loop is given a different number.
-@end defvar
+@anchor{emacsy klecl emacsy-event}@defun emacsy-event event
+@end defun
 
-@c snarfed from emacsy/klecl.scm:85
-@deffn {Scheme Procedure} emacsy-event event
+@anchor{emacsy klecl emacsy-key-event}@defun emacsy-key-event char [modifier-keys]
+@end defun
 
-@end deffn
+@anchor{emacsy klecl emacsy-mouse-event}@defun emacsy-mouse-event position button state [modifier-keys]
+@end defun
 
-@c snarfed from emacsy/klecl.scm:89
-@deffn {Scheme Procedure} emacsy-key-event char  #:optional (modifier-keys (quote ))
-This is a convenience procedure to enqueue a key event.
-@end deffn
+@anchor{emacsy klecl emacsy-discard-input!}@defun emacsy-discard-input!
+@end defun
 
-@c snarfed from emacsy/klecl.scm:93
-@deffn {Scheme Procedure} emacsy-mouse-event position button state  #:optional (modifier-keys (quote ))
+@anchor{emacsy klecl emacsy-event-unread}@defun emacsy-event-unread event
+@end defun
 
-@end deffn
+@anchor{emacsy klecl read-event}@defun read-event [prompt]
+The lowest-level procedure for grabbing events.  Block if there are no
+events to read.
 
-@c snarfed from emacsy/klecl.scm:97
-@deffn {Scheme Procedure} emacsy-discard-input!
-And mainly for testing purposes we also want to discard all input.  Or
-there are cases where we want to unread an event and push it to the
-front of the queue rather than the rear.
-@end deffn
+@end defun
 
-@c snarfed from emacsy/klecl.scm:103
-@deffn {Scheme Procedure} emacsy-event-unread event
+@anchor{emacsy klecl read-key}@defun read-key [prompt]
+Higher level than @var{read-event}.  Processes coalesing of events.  For
+instance, down and up mouse events may be changed into click or drag
+events.
 
-@end deffn
+@end defun
 
-@c snarfed from emacsy/klecl.scm:109
-[[read-event]] is the lowest-level procedure for grabbing events.  It
-will block if there are no events to read.
+@anchor{emacsy klecl read-key-sequence}@defun read-key-sequence [prompt] [#:keymaps]
+Higher level than @var{read-key}.  Consider the currently active
+keymaps.  If a sequence is defined in the keymap, return that event
+sequence.  If it doesn't match a sequence yet, continue to read more
+keys.  If it cannot match any sequence, it return that event sequence.
 
-@c snarfed from emacsy/klecl.scm:130
-@deffn {Scheme Procedure} read-event  #:optional (prompt #f)
+@end defun
 
-@end deffn
+@anchor{emacsy klecl quit-key?}@defun quit-key? aKey keymaps
+@end defun
 
-@c snarfed from emacsy/klecl.scm:165
-@deffn {Scheme Procedure} read-key  #:optional (prompt #f)
+@anchor{emacsy klecl default-klecl-maps}@defun default-klecl-maps
+@end defun
 
-@end deffn
+@anchor{emacsy klecl message}@defun message . args
+@end defun
 
-@c snarfed from emacsy/klecl.scm:179
-read-key-sequence #:optional prompt #:key keymaps
+@anchor{emacsy klecl primitive-command-tick}@defun primitive-command-tick [prompt] [#:keymaps] [#:undefined-command]
+Do one iteration of the command-loop without any error handling.
 
-@c snarfed from emacsy/klecl.scm:215
-@deffn {Scheme Procedure} quit-key? aKey keymaps
-We also check all the maps for a quit key, typically defined as @verb{|C-g|}.
-@end deffn
+@end defun
 
-@c snarfed from emacsy/klecl.scm:221
-@deffn {Scheme Procedure} default-klecl-maps
+@anchor{emacsy klecl command-tick}@defun command-tick [#:keymaps]
+Do one iteration of command-tick and handle errors.
 
-@end deffn
+@end defun
 
-@c snarfed from emacsy/klecl.scm:225
-@deffn {Scheme Procedure} message . args
-I find it convenient to begin emitting messages in case of error.
-However, I would like for there to be a clean separation between
-Emacsy and its KLECL such that someone may write a clean vim-y using
-it if they so chose.  So this message will merely go to the stdout\;
-however, it will be redefined later.
-@end deffn
+@anchor{emacsy klecl primitive-command-loop}@defun primitive-command-loop [continue-pred]
+Iterate with command-tick, do not handle any errors.
 
-@c snarfed from emacsy/klecl.scm:254
-primitive-command-tick #:optional prompt #:key keymaps undefined-command
-XXX Rename this to klec, for Key-Lookup-Execute-Command (KLEC)---just
-missing the loop component?
+@end defun
 
-@c snarfed from emacsy/klecl.scm:293
-@deffn {Scheme Procedure} command-tick  #:key (keymaps (default-klecl-maps))
+@anchor{emacsy klecl keyboard-quit}@defun keyboard-quit
+@end defun
 
-@end deffn
+@c %**start of header
+@c %**end of header
 
-@c snarfed from emacsy/klecl.scm:297
-@deffn {Scheme Procedure} primitive-command-loop  #:optional (continue-pred (const #t))
-Now let's write the command loop without any error handling.  This
-seems a little messy with the continue predicate procedure being
-passed along.  I'm not sure yet, how best to organize it.
-@end deffn
-
-@c snarfed from emacsy/klecl.scm:331
-@deffn {Interactive Procedure} keyboard-quit
-@kindex keyboard-quit
-
-@end deffn
-
-@c snarfed from emacsy/klecl.scm:340
-We have finished the KLECL.  Note that although we have used
-Emacs-like function names, we have not implemented the Emacs-like UI
-yet. We have not defined any default key bindings.  I want to
-encourage people to explore different user interfaces based on the
-KLECL, and one can start from this part of the code.  If one wanted to
-create a modal UI, one could use the [[(emacsy klecl)]] module and not
-have to worry about any ``pollution'' of Emacs-isms.
-
-@node Kbd-Macro
-@section Kbd-Macro
-
+@node emacsy kbd-macro
+@section emacsy kbd-macro
 @quotation
 @dots{}
+
 @author @dots{}
 @end quotation
 
 We will now add a keyboard macro facility familiar to Emacs users.  We
 hook into the [[read-event]] procedure using a hook.
 
-
-@c snarfed from emacsy/kbd-macro.scm:45
-@defvar defining-kbd-macro?
-
+@anchor{emacsy kbd-macro defining-kbd-macro?}@defvar defining-kbd-macro?
 @end defvar
 
-@c snarfed from emacsy/kbd-macro.scm:48
-@defvar last-kbd-macro
-
+@anchor{emacsy kbd-macro last-kbd-macro}@defvar last-kbd-macro
 @end defvar
 
-@c snarfed from emacsy/kbd-macro.scm:51
-@defvar executing-kbd-macro?
-
+@anchor{emacsy kbd-macro executing-kbd-macro?}@defvar executing-kbd-macro?
 @end defvar
 
-@c snarfed from emacsy/kbd-macro.scm:54
-@defvar kbd-macro-termination-hook
-
+@anchor{emacsy kbd-macro kbd-macro-termination-hook}@defvar kbd-macro-termination-hook
 @end defvar
 
-@c snarfed from emacsy/kbd-macro.scm:57
-@defvar executing-temporal-kbd-macro-hook
-
+@anchor{emacsy kbd-macro executing-temporal-kbd-macro-hook}@defvar executing-temporal-kbd-macro-hook
 @end defvar
 
-@c snarfed from emacsy/kbd-macro.scm:60
-@deffn {Scheme Procedure} kbd-read-event-hook event
-XXX This also may record the key event that stops the keyboard
-macro, which it shouldn't.
-@end deffn
+@anchor{emacsy kbd-macro execute-kbd-macro}@defun execute-kbd-macro [kbd-macro] [count] [loopfunc]
+@end defun
 
-@c snarfed from emacsy/kbd-macro.scm:65
-@deffn {Interactive Procedure} kmacro-start-macro
-@kindex kmacro-start-macro
+@anchor{emacsy kbd-macro execute-temporal-kbd-macro}@defun execute-temporal-kbd-macro [kbd-macro]
+@end defun
 
-@end deffn
+@anchor{emacsy kbd-macro kmacro-end-and-call-macro}@defun kmacro-end-and-call-macro
+@end defun
 
-@c snarfed from emacsy/kbd-macro.scm:69
-@deffn {Interactive Procedure} kmacro-end-macro
-@kindex kmacro-end-macro
+@anchor{emacsy kbd-macro kmacro-end-macro}@defun kmacro-end-macro
+@end defun
 
-@end deffn
+@anchor{emacsy kbd-macro kmacro-start-macro}@defun kmacro-start-macro
+@end defun
 
-@c snarfed from emacsy/kbd-macro.scm:73
-@deffn {Interactive Procedure} kmacro-end-and-call-macro
-@kindex kmacro-end-and-call-macro
+@c %**start of header
+@c %**end of header
 
-@end deffn
-
-@c snarfed from emacsy/kbd-macro.scm:77
-FIXME
-
-@c snarfed from emacsy/kbd-macro.scm:102
-@deffn {Interactive Procedure} execute-temporal-kbd-macro  #:optional (kbd-macro last-kbd-macro)
-@kindex execute-temporal-kbd-macro  #:optional (kbd-macro last-kbd-macro)
-In addition to regular keyboard macros, Emacsy can execute keyboard
-macros such that they reproduce the keys at the same pace as they were
-recorded.
-@end deffn
-
-@node Buffer
-@section Buffer
-
+@node emacsy buffer
+@section emacsy buffer
 @quotation
 And when you gaze long into an abyss the abyss also gazes into you.
+
 @author Beyond Good and Evil, Friedrich Nietzsche
 @end quotation
 
-A buffer in Emacs represents text, including its mode, local
-variables, etc.  A Emacsy buffer is not necessarily text.  It can be
-extended to hold whatever the host application is interested in.
-Emacs' concepts of buffer, window, and mode are directly analogous to
-the model, view, and controller respectively---the MVC pattern.
+A buffer in Emacs represents text, including its mode, local variables,
+etc.  A Emacsy buffer is not necessarily text.  It can be extended to
+hold whatever the host application is interested in.  Emacs' concepts of
+buffer, window, and mode are directly analogous to the model, view, and
+controller respectively---the MVC pattern.
 
+@anchor{emacsy buffer next-buffer}@defun next-buffer [incr]
+Switch to next-buffer from buffer stack
 
-@c snarfed from emacsy/buffer.scm:78
-@defmac with-buffer @dots{}
-A convenience macro to work with a given buffer.
-@end defmac
+@end defun
 
-@c snarfed from emacsy/buffer.scm:92
-@defmac save-excursion @dots{}
-A convenience macro to do some work
-@end defmac
+@anchor{emacsy buffer prev-buffer}@defun prev-buffer [incr]
+Switch to previous buffer from buffer stack
 
-@c snarfed from emacsy/buffer.scm:108
-@deftp {Class} <buffer>
+@end defun
 
+@anchor{emacsy buffer buffer-previous!}@defun buffer-previous! [incr]
+@end defun
+
+@anchor{emacsy buffer buffer-next!}@defun buffer-next! [incr]
+@end defun
+
+@anchor{emacsy buffer other-buffer!}@defun other-buffer! [incr]
+@end defun
+
+@anchor{emacsy buffer with-current-buffer}@defspec with-current-buffer buffer-or-name body ...
+Execute the forms in @var{body} with @var{buffer-or-name} temporarily
+current.  @var{buffer-or-name} must be a buffer or the name of an
+existing buffer.  The value returned is the value of the last form in
+@var{body}.  See also `with-temp-buffer'.
+
+@end defspec
+
+@anchor{emacsy buffer save-excursion}@defspec save-excursion body ...
+Save point, and current buffer; execute @var{body}; restore those
+things.
+
+@end defspec
+
+@anchor{emacsy buffer <buffer>}@deftp Class <buffer>
 @end deftp
 
-@c snarfed from emacsy/buffer.scm:113
-@defvar before-buffer-change-hook
-
+@anchor{emacsy buffer buffer-stack}@defvar buffer-stack
 @end defvar
 
-@c snarfed from emacsy/buffer.scm:116
-@defvar after-buffer-change-hook
-
+@anchor{emacsy buffer last-buffer}@defvar last-buffer
 @end defvar
 
-@c snarfed from emacsy/buffer.scm:122
-@defvar buffer-stack
-
+@anchor{emacsy buffer aux-buffer}@defvar aux-buffer
 @end defvar
 
-@c snarfed from emacsy/buffer.scm:125
-@defvar last-buffer
+@anchor{emacsy buffer buffer-name}@deffn Generic buffer-name
+@end deffn
 
+@deffn Method buffer-name  (@var{buffer} @code{<buffer>})
+@end deffn
+
+@deffn Method buffer-name
+@end deffn
+
+@anchor{emacsy buffer set-buffer-name!}@deffn Generic set-buffer-name!
+@end deffn
+
+@deffn Method set-buffer-name!  (@var{name} @code{<top>}) (@var{buffer} @code{<buffer>})
+@end deffn
+
+@deffn Method set-buffer-name!  (@var{name} @code{<top>})
+@end deffn
+
+@anchor{emacsy buffer buffer-modified?}@deffn Generic buffer-modified?
+@end deffn
+
+@deffn Method buffer-modified?
+@end deffn
+
+@deffn Method buffer-modified?
+@end deffn
+
+@anchor{emacsy buffer buffer-modified-tick}@deffn Generic buffer-modified-tick
+@end deffn
+
+@deffn Method buffer-modified-tick
+@end deffn
+
+@deffn Method buffer-modified-tick
+@end deffn
+
+@anchor{emacsy buffer current-local-map}@defun current-local-map
+@end defun
+
+@anchor{emacsy buffer use-local-map}@defun use-local-map keymap
+@end defun
+
+@anchor{emacsy buffer buffer-list}@defun buffer-list
+@end defun
+
+@anchor{emacsy buffer current-buffer}@defun current-buffer
+@end defun
+
+@anchor{emacsy buffer add-buffer!}@defun add-buffer! buffer
+@end defun
+
+@anchor{emacsy buffer remove-buffer!}@defun remove-buffer! buffer
+@end defun
+
+@anchor{emacsy buffer set-buffer!}@defun set-buffer! buffer
+@end defun
+
+@anchor{emacsy buffer switch-to-buffer}@defun switch-to-buffer buffer [recall?]
+@end defun
+
+@anchor{emacsy buffer local-var}@defvar local-var
 @end defvar
 
-@c snarfed from emacsy/buffer.scm:128
-@defvar aux-buffer
+@anchor{emacsy buffer emacsy-mode-line}@deffn Generic emacsy-mode-line
+@end deffn
 
+@deffn Method emacsy-mode-line  (@var{buffer} @code{<buffer>})
+@end deffn
+
+@deffn Method emacsy-mode-line
+@end deffn
+
+@anchor{emacsy buffer after-buffer-change-hook}@defvar after-buffer-change-hook
 @end defvar
 
-@c snarfed from emacsy/buffer.scm:131
-@deffn {Scheme Procedure} buffer-name
-Buffer's have a name, and there is always a current buffer or it's
-false.  Note that methods do not work as easily with optional
-arguments.  It seems best to define each method with a different
-number of arguments as shown below.
-@end deffn
-
-@c snarfed from emacsy/buffer.scm:138
-@deffn {Scheme Procedure} buffer-name (buffer <buffer>)
-
-@end deffn
-
-@c snarfed from emacsy/buffer.scm:142
-@deffn {Scheme Procedure} set-buffer-name! name
-
-@end deffn
-
-@c snarfed from emacsy/buffer.scm:146
-@deffn {Scheme Procedure} set-buffer-name! name (buffer <buffer>)
-
-@end deffn
-
-@c snarfed from emacsy/buffer.scm:150
-@deffn {Scheme Procedure} buffer-modified?
-
-@end deffn
-
-@c snarfed from emacsy/buffer.scm:154
-@deffn {Scheme Procedure} buffer-modified-tick
-
-@end deffn
-
-@c snarfed from emacsy/buffer.scm:158
-@deffn {Scheme Procedure} write (obj <buffer>) port
-
-@end deffn
-
-@c snarfed from emacsy/buffer.scm:165
-@deffn {Scheme Procedure} current-local-map
-
-@end deffn
-
-@c snarfed from emacsy/buffer.scm:169
-@deffn {Scheme Procedure} use-local-map keymap
-
-@end deffn
-
-@c snarfed from emacsy/buffer.scm:173
-@deffn {Scheme Procedure} buffer-list
-
-@end deffn
-
-@c snarfed from emacsy/buffer.scm:177
-@deffn {Scheme Procedure} current-buffer
-
-@end deffn
-
-@c snarfed from emacsy/buffer.scm:181
-@deffn {Scheme Procedure} add-buffer! buffer
-
-@end deffn
-
-@c snarfed from emacsy/buffer.scm:185
-@deffn {Scheme Procedure} remove-buffer! buffer
-
-@end deffn
-
-@c snarfed from emacsy/buffer.scm:195
-@deffn {Interactive Procedure} next-buffer  #:optional (incr 1)
-@kindex next-buffer  #:optional (incr 1)
-
-@end deffn
-
-@c snarfed from emacsy/buffer.scm:199
-@deffn {Interactive Procedure} prev-buffer  #:optional (incr 1)
-@kindex prev-buffer  #:optional (incr 1)
-
-@end deffn
-
-@c snarfed from emacsy/buffer.scm:203
-@deffn {Scheme Procedure} set-buffer! buffer
-
-@end deffn
-
-@c snarfed from emacsy/buffer.scm:207
-This is scary, we will override it when we have <text-buffer>.
-
-@c snarfed from emacsy/buffer.scm:212
-@deffn {Scheme Procedure} other-buffer!  #:optional (incr 1)
-
-@end deffn
-
-@c snarfed from emacsy/buffer.scm:239
-@defvar switch-to-buffer
-
+@anchor{emacsy buffer after-change-hook}@defvar after-change-hook
+[unbound!]
 @end defvar
 
-@c snarfed from emacsy/buffer.scm:242
-@deffn {Scheme Procedure} local-var-ref symbol
-
-@end deffn
-
-@c snarfed from emacsy/buffer.scm:249
-@deffn {Scheme Procedure} local-var-set! symbol value
-
-@end deffn
-
-@c snarfed from emacsy/buffer.scm:253
-@defvar local-var
-
+@anchor{emacsy buffer before-buffer-change-hook}@defvar before-buffer-change-hook
 @end defvar
 
-@c snarfed from emacsy/buffer.scm:257
-@deffn {Scheme Procedure} emacsy-mode-line
+@anchor{emacsy buffer before-change-hook}@defvar before-change-hook
+[unbound!]
+@end defvar
 
-method
+@anchor{emacsy buffer buffer-enter-hook}@deffn Generic buffer-enter-hook
 @end deffn
 
-@node Mru-stack
-@subsection Mru-stack
+@deffn Method buffer-enter-hook
+@end deffn
 
+@anchor{emacsy buffer buffer-exit-hook}@deffn Generic buffer-exit-hook
+@end deffn
+
+@deffn Method buffer-exit-hook
+@end deffn
+
+@anchor{emacsy buffer buffer-file-name}@deffn Generic buffer-file-name
+@end deffn
+
+@deffn Method buffer-file-name
+@end deffn
+
+@anchor{emacsy buffer buffer-kill-hook}@deffn Generic buffer-kill-hook
+@end deffn
+
+@deffn Method buffer-kill-hook
+@end deffn
+
+@anchor{emacsy buffer buffer-modes}@deffn Generic buffer-modes
+@end deffn
+
+@deffn Method buffer-modes
+@end deffn
+
+@anchor{emacsy buffer local-keymap}@deffn Generic local-keymap
+@end deffn
+
+@deffn Method local-keymap
+@end deffn
+
+@anchor{emacsy buffer local-variables}@deffn Generic local-variables
+@end deffn
+
+@deffn Method local-variables
+@end deffn
+
+@anchor{emacsy buffer kill-buffer}@defun kill-buffer [buffer]
+@end defun
+
+@anchor{emacsy buffer other-buffer}@defun other-buffer [count]
+@end defun
+
+@c %**start of header
+@c %**end of header
+
+@node emacsy mru-stack
+@section emacsy mru-stack
 The buffers are kept in a most recently used stack that has the
 following operators: add!, remove!, contains?, recall!, and list.
 
-
-@c snarfed from emacsy/mru-stack.scm:46
-@deftp {Class} <mru-stack>
-
+@anchor{emacsy mru-stack <mru-stack>}@deftp Class <mru-stack>
 @end deftp
 
-@c snarfed from emacsy/mru-stack.scm:54
-@deffn {Scheme Procedure} mru-add! (s <mru-stack>) x
-
+@anchor{emacsy mru-stack mru-add!}@deffn Generic mru-add!
 @end deffn
 
-@c snarfed from emacsy/mru-stack.scm:58
-@deffn {Scheme Procedure} mru-remove! (s <mru-stack>) x
-
+@deffn Method mru-add!  (@var{s} @code{<mru-stack>}) (@var{x} @code{<top>})
 @end deffn
 
-@c snarfed from emacsy/mru-stack.scm:62
-@deffn {Scheme Procedure} mru-recall! (s <mru-stack>) x
-
+@anchor{emacsy mru-stack mru-remove!}@deffn Generic mru-remove!
 @end deffn
 
-@c snarfed from emacsy/mru-stack.scm:66
-@deffn {Scheme Procedure} mru-set! (s <mru-stack>) x
-
+@deffn Method mru-remove!  (@var{s} @code{<mru-stack>}) (@var{x} @code{<top>})
 @end deffn
 
-@c snarfed from emacsy/mru-stack.scm:70
-@deffn {Scheme Procedure} mru-ref (s <mru-stack>)
-
+@anchor{emacsy mru-stack mru-recall!}@deffn Generic mru-recall!
 @end deffn
 
-@c snarfed from emacsy/mru-stack.scm:74
-@deffn {Scheme Procedure} mru-list (s <mru-stack>)
-
+@deffn Method mru-recall!  (@var{s} @code{<mru-stack>}) (@var{x} @code{<top>})
 @end deffn
 
-@c snarfed from emacsy/mru-stack.scm:78
-@deffn {Scheme Procedure} mru-empty? (s <mru-stack>)
-
+@anchor{emacsy mru-stack mru-set!}@deffn Generic mru-set!
 @end deffn
 
-@c snarfed from emacsy/mru-stack.scm:82
-@deffn {Scheme Procedure} mru-contains? (s <mru-stack>) x
-
+@deffn Method mru-set!  (@var{s} @code{<mru-stack>}) (@var{x} @code{<top>})
 @end deffn
 
-@c snarfed from emacsy/mru-stack.scm:86
-@deffn {Scheme Procedure} mru-next! (s <mru-stack>) count
-The order of the elements may not change yet the index may be moved
-around.
+@anchor{emacsy mru-stack mru-ref}@deffn Generic mru-ref
 @end deffn
 
-@c snarfed from emacsy/mru-stack.scm:91
-@deffn {Scheme Procedure} mru-prev! (s <mru-stack>) count
-
+@deffn Method mru-ref  (@var{s} @code{<mru-stack>})
 @end deffn
 
-@c snarfed from emacsy/mru-stack.scm:95
-@deffn {Scheme Procedure} mru-prev! (s <mru-stack>)
-
+@anchor{emacsy mru-stack mru-empty?}@deffn Generic mru-empty?
 @end deffn
 
-@c snarfed from emacsy/mru-stack.scm:99
-@deffn {Scheme Procedure} mru-next! (s <mru-stack>)
-
+@deffn Method mru-empty?  (@var{s} @code{<mru-stack>})
 @end deffn
 
-@node Text
-@section Text
+@anchor{emacsy mru-stack mru-contains?}@deffn Generic mru-contains?
+@end deffn
 
+@deffn Method mru-contains?  (@var{s} @code{<mru-stack>}) (@var{x} @code{<top>})
+@end deffn
+
+@anchor{emacsy mru-stack mru-next!}@deffn Generic mru-next!
+@end deffn
+
+@deffn Method mru-next!  (@var{s} @code{<mru-stack>})
+@end deffn
+
+@deffn Method mru-next!  (@var{s} @code{<mru-stack>}) (@var{count} @code{<top>})
+@end deffn
+
+@anchor{emacsy mru-stack mru-prev!}@deffn Generic mru-prev!
+@end deffn
+
+@deffn Method mru-prev!  (@var{s} @code{<mru-stack>})
+@end deffn
+
+@deffn Method mru-prev!  (@var{s} @code{<mru-stack>}) (@var{count} @code{<top>})
+@end deffn
+
+@anchor{emacsy mru-stack mru-list}@deffn Generic mru-list
+@end deffn
+
+@deffn Method mru-list  (@var{s} @code{<mru-stack>})
+@end deffn
+
+@c %**start of header
+@c %**end of header
+
+@node emacsy text
+@section emacsy text
 Editing and stuff.
 
+@anchor{emacsy text buffer-string}@defun buffer-string
+@end defun
 
-@c snarfed from emacsy/text.scm:49
-@deffn {Scheme Procedure} buffer-string
+@anchor{emacsy text point}@defun point
+@end defun
 
+@anchor{emacsy text point-min}@defun point-min
+@end defun
+
+@anchor{emacsy text point-max}@defun point-max
+@end defun
+
+@anchor{emacsy text mark}@defun mark [force]
+@end defun
+
+@anchor{emacsy text set-mark}@defun set-mark pos
+@end defun
+
+@anchor{emacsy text char-after}@defun char-after [point]
+@end defun
+
+@anchor{emacsy text char-before}@defun char-before [point]
+@end defun
+
+@anchor{emacsy text backward-line}@defun backward-line [n]
+@end defun
+
+@anchor{emacsy text current-column}@defun current-column
+@end defun
+
+@anchor{emacsy text line-length}@defun line-length
+@end defun
+
+@anchor{emacsy text insert-char}@deffn Generic insert-char
 @end deffn
 
-@c snarfed from emacsy/text.scm:53
-@deffn {Scheme Procedure} point
-
+@deffn Method insert-char  (@var{char} @code{<top>})
 @end deffn
 
-@c snarfed from emacsy/text.scm:57
-@deffn {Scheme Procedure} point-min
+@anchor{emacsy text delete-line}@defun delete-line n
+@end defun
 
+@anchor{emacsy text delete-word}@defun delete-word n
+@end defun
+
+@anchor{emacsy text buffer:re-search-forward}@deffn Generic buffer:re-search-forward
 @end deffn
 
-@c snarfed from emacsy/text.scm:61
-@deffn {Interactive Procedure} beginning-of-buffer  #:optional arg
-@kindex beginning-of-buffer  #:optional arg
-
+@deffn Method buffer:re-search-forward  (@var{buffer} @code{<buffer>}) (@var{regex} @code{<top>}) (@var{bound} @code{<top>}) (@var{no-error?} @code{<top>}) (@var{repeat} @code{<top>})
 @end deffn
 
-@c snarfed from emacsy/text.scm:65
-@deffn {Scheme Procedure} point-max
-
+@anchor{emacsy text buffer:re-search-backward}@deffn Generic buffer:re-search-backward
 @end deffn
 
-@c snarfed from emacsy/text.scm:69
-@deffn {Interactive Procedure} end-of-buffer  #:optional arg
-@kindex end-of-buffer  #:optional arg
-
+@deffn Method buffer:re-search-backward  (@var{buffer} @code{<buffer>}) (@var{regex} @code{<top>}) (@var{bound} @code{<top>}) (@var{no-error?} @code{<top>}) (@var{repeat} @code{<top>})
 @end deffn
 
-@c snarfed from emacsy/text.scm:73
-@deffn {Scheme Procedure} mark  #:optional force
-
+@anchor{emacsy text buffer:line-length}@deffn Generic buffer:line-length
 @end deffn
 
-@c snarfed from emacsy/text.scm:77
-@deffn {Scheme Procedure} set-mark pos
-
+@deffn Method buffer:line-length  (@var{buffer} @code{<buffer>})
 @end deffn
 
-@c snarfed from emacsy/text.scm:81
-@deffn {Interactive Procedure} set-mark-command  #:optional arg
-@kindex set-mark-command  #:optional arg
-
+@anchor{emacsy text buffer:current-column}@deffn Generic buffer:current-column
 @end deffn
 
-@c snarfed from emacsy/text.scm:85
-@deffn {Interactive Procedure} mark-whole-buffer
-@kindex mark-whole-buffer
-
+@deffn Method buffer:current-column  (@var{buffer} @code{<buffer>})
 @end deffn
 
-@c snarfed from emacsy/text.scm:89
-@deffn {Interactive Procedure} exchange-point-and-mark
-@kindex exchange-point-and-mark
-
+@anchor{emacsy text buffer:beginning-of-line}@deffn Generic buffer:beginning-of-line
 @end deffn
 
-@c snarfed from emacsy/text.scm:93
-@deffn {Scheme Procedure} char-after  #:optional (point (point))
-
+@deffn Method buffer:beginning-of-line  (@var{buffer} @code{<buffer>}) (@var{n} @code{<top>})
 @end deffn
 
-@c snarfed from emacsy/text.scm:100
-@deffn {Interactive Procedure} goto-char  #:optional (point (point))
-@kindex goto-char  #:optional (point (point))
-
+@anchor{emacsy text buffer:end-of-line}@deffn Generic buffer:end-of-line
 @end deffn
 
-@c snarfed from emacsy/text.scm:104
-@deffn {Interactive Procedure} forward-char  #:optional (n 1)
-@kindex forward-char  #:optional (n 1)
-
+@deffn Method buffer:end-of-line  (@var{buffer} @code{<buffer>}) (@var{n} @code{<top>})
 @end deffn
 
-@c snarfed from emacsy/text.scm:108
-@deffn {Interactive Procedure} backward-char  #:optional (n 1)
-@kindex backward-char  #:optional (n 1)
-
+@anchor{emacsy text buffer:set-mark}@deffn Generic buffer:set-mark
 @end deffn
 
-@c snarfed from emacsy/text.scm:112
-@deffn {Interactive Procedure} beginning-of-line  #:optional (n 1)
-@kindex beginning-of-line  #:optional (n 1)
-
+@deffn Method buffer:set-mark  (@var{buffer} @code{<text-buffer>}) (@var{pos} @code{<top>})
 @end deffn
 
-@c snarfed from emacsy/text.scm:116
-@deffn {Interactive Procedure} end-of-line  #:optional (n 1)
-@kindex end-of-line  #:optional (n 1)
-
+@deffn Method buffer:set-mark  (@var{buffer} @code{<buffer>}) (@var{pos} @code{<top>})
 @end deffn
 
-@c snarfed from emacsy/text.scm:120
-@deffn {Interactive Procedure} move-beginning-of-line  #:optional (n 1)
-@kindex move-beginning-of-line  #:optional (n 1)
-
+@anchor{emacsy text buffer:mark}@deffn Generic buffer:mark
 @end deffn
 
-@c snarfed from emacsy/text.scm:124
-@deffn {Interactive Procedure} move-end-of-line  #:optional (n 1)
-@kindex move-end-of-line  #:optional (n 1)
-
+@deffn Method buffer:mark  (@var{buffer} @code{<text-buffer>})
 @end deffn
 
-@c snarfed from emacsy/text.scm:128
-@deffn {Interactive Procedure} re-search-forward regex  #:optional (bound #f) (no-error? #f) (repeat 1)
-@kindex re-search-forward regex  #:optional (bound #f) (no-error? #f) (repeat 1)
-
+@deffn Method buffer:mark  (@var{buffer} @code{<buffer>})
 @end deffn
 
-@c snarfed from emacsy/text.scm:133
-@deffn {Interactive Procedure} re-search-backward regex  #:optional (bound #f) (no-error? #f) (repeat 1)
-@kindex re-search-backward regex  #:optional (bound #f) (no-error? #f) (repeat 1)
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:139
-@deffn {Interactive Procedure} forward-word  #:optional (n 1)
-@kindex forward-word  #:optional (n 1)
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:144
-@deffn {Interactive Procedure} backward-word  #:optional (n 1)
-@kindex backward-word  #:optional (n 1)
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:149
-@deffn {Interactive Procedure} forward-line  #:optional (n 1)
-@kindex forward-line  #:optional (n 1)
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:153
-@deffn {Scheme Procedure} backward-line  #:optional (n 1)
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:169
-@deffn {Scheme Procedure} insert-char char
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:173
-@deffn {Interactive Procedure} insert  #:rest args
-@kindex insert  #:rest args
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:177
-@deffn {Interactive Procedure} self-insert-command  #:optional (n 1)
-@kindex self-insert-command  #:optional (n 1)
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:181
-@defvar kill-ring
-.
-@end defvar
-
-@c snarfed from emacsy/text.scm:204
-@deffn {Interactive Procedure} delete-forward-char  #:optional (n 1)
-@kindex delete-forward-char  #:optional (n 1)
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:208
-@deffn {Interactive Procedure} forward-delete-char  #:optional (n 1)
-@kindex forward-delete-char  #:optional (n 1)
-Alias for delete-forward-char
-@end deffn
-
-@c snarfed from emacsy/text.scm:212
-@deffn {Interactive Procedure} delete-backward-char  #:optional (n 1)
-@kindex delete-backward-char  #:optional (n 1)
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:216
-@deffn {Interactive Procedure} backward-delete-char  #:optional (n 1)
-@kindex backward-delete-char  #:optional (n 1)
-Alias for delete-backward-char
-@end deffn
-
-@c snarfed from emacsy/text.scm:220
-@deffn {Interactive Procedure} delete-region  #:optional (start (point)) (end (mark))
-@kindex delete-region  #:optional (start (point)) (end (mark))
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:224
-@deffn {Interactive Procedure} kill-region  #:optional (start (point)) (end (mark))
-@kindex kill-region  #:optional (start (point)) (end (mark))
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:228
-@deffn {Scheme Procedure} delete-line n
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:232
-@deffn {Interactive Procedure} kill-line  #:optional (n 1)
-@kindex kill-line  #:optional (n 1)
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:236
-@deffn {Scheme Procedure} delete-word n
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:240
-@deffn {Interactive Procedure} kill-word  #:optional (n 1)
-@kindex kill-word  #:optional (n 1)
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:244
-@deffn {Interactive Procedure} backward-kill-word  #:optional (n 1)
-@kindex backward-kill-word  #:optional (n 1)
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:250
-A child of <buffer>, such as <text-buffer>, <minibuffer> or a custom UI buffer
-may override these, for efficiency or otherwise.
-
-@c snarfed from emacsy/text.scm:286
-@deffn {Scheme Procedure} buffer:line-length (buffer <buffer>)
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:290
-@deffn {Scheme Procedure} buffer:current-column (buffer <buffer>)
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:294
-@deffn {Scheme Procedure} buffer:beginning-of-line (buffer <buffer>) n
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:298
-@deffn {Scheme Procedure} buffer:end-of-line (buffer <buffer>) n
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:302
-@deffn {Scheme Procedure} buffer:set-mark (buffer <buffer>) pos
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:306
-@deffn {Scheme Procedure} buffer:mark (buffer <buffer>)
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:310
-@subsection Editing for Gap Buffer
-
-@c snarfed from emacsy/text.scm:321
-@var{<text-buffer>} inherits from buffer and implements the simplest
-text editing for the Gap Buffer.
-
-@c snarfed from emacsy/text.scm:329
-@deffn {Scheme Procedure} buffer:buffer-string (buffer <text-buffer>)
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:333
-@deffn {Scheme Procedure} buffer:goto-char (buffer <text-buffer>) pos
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:337
-@deffn {Scheme Procedure} buffer:point (buffer <text-buffer>)
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:341
-@deffn {Scheme Procedure} buffer:point-min (buffer <text-buffer>)
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:345
-@deffn {Scheme Procedure} buffer:point-max (buffer <text-buffer>)
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:349
-@deffn {Scheme Procedure} buffer:set-mark (buffer <text-buffer>) pos
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:353
-@deffn {Scheme Procedure} buffer:mark (buffer <text-buffer>)
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:357
-@deffn {Scheme Procedure} buffer:char-before (buffer <text-buffer>) point
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:361
-@deffn {Scheme Procedure} buffer:char-after (buffer <text-buffer>) pos
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:365
-@deffn {Scheme Procedure} buffer:insert-string (buffer <text-buffer>) string
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:369
-@deffn {Scheme Procedure} buffer:insert-char (buffer <text-buffer>) char
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:373
-@deffn {Scheme Procedure} buffer:delete-char (buffer <text-buffer>) n
-
-@end deffn
-
-@c snarfed from emacsy/text.scm:377
-@deffn {Scheme Procedure} buffer:delete-region (buffer <text-buffer>) start end
-
-@end deffn
-
-@node Minibuffer
-@section Minibuffer
-The minibuffer provides a rich interactive textual input system.  It
-offers @verb{|TAB|} completion and history.  The implementation of it
-inherits from the @var{<text-buffer>}.
-
-
-@c snarfed from emacsy/minibuffer.scm:60
-@deftp {Class} <minibuffer>
-
+@anchor{emacsy text <text-buffer>}@deftp Class <text-buffer>
 @end deftp
 
-@c snarfed from emacsy/minibuffer.scm:64
-@defvar minibuffer-local-map
-We define a keymap with all the typical self-insert-commands that
-would be expected in an editable buffer
-@c .\todo{This should probably be defined in the buffer module since it is general.}
+@anchor{emacsy text gap-buffer}@deffn Generic gap-buffer
+@end deffn
+
+@deffn Method gap-buffer
+@end deffn
+
+@anchor{emacsy text buffer:buffer-string}@deffn Generic buffer:buffer-string
+@end deffn
+
+@deffn Method buffer:buffer-string  (@var{buffer} @code{<text-buffer>})
+@end deffn
+
+@anchor{emacsy text buffer:goto-char}@deffn Generic buffer:goto-char
+@end deffn
+
+@deffn Method buffer:goto-char  (@var{buffer} @code{<text-buffer>}) (@var{pos} @code{<top>})
+@end deffn
+
+@anchor{emacsy text buffer:point}@deffn Generic buffer:point
+@end deffn
+
+@deffn Method buffer:point  (@var{buffer} @code{<text-buffer>})
+@end deffn
+
+@anchor{emacsy text buffer:point-min}@deffn Generic buffer:point-min
+@end deffn
+
+@deffn Method buffer:point-min  (@var{buffer} @code{<text-buffer>})
+@end deffn
+
+@anchor{emacsy text buffer:point-max}@deffn Generic buffer:point-max
+@end deffn
+
+@deffn Method buffer:point-max  (@var{buffer} @code{<text-buffer>})
+@end deffn
+
+@anchor{emacsy text buffer:char-before}@deffn Generic buffer:char-before
+@end deffn
+
+@deffn Method buffer:char-before  (@var{buffer} @code{<text-buffer>}) (@var{point} @code{<top>})
+@end deffn
+
+@anchor{emacsy text buffer:char-after}@deffn Generic buffer:char-after
+@end deffn
+
+@deffn Method buffer:char-after  (@var{buffer} @code{<text-buffer>}) (@var{pos} @code{<top>})
+@end deffn
+
+@anchor{emacsy text buffer:insert-string}@deffn Generic buffer:insert-string
+@end deffn
+
+@deffn Method buffer:insert-string  (@var{buffer} @code{<text-buffer>}) (@var{string} @code{<top>})
+@end deffn
+
+@anchor{emacsy text buffer:insert-char}@deffn Generic buffer:insert-char
+@end deffn
+
+@deffn Method buffer:insert-char  (@var{buffer} @code{<text-buffer>}) (@var{char} @code{<top>})
+@end deffn
+
+@anchor{emacsy text buffer:delete-char}@deffn Generic buffer:delete-char
+@end deffn
+
+@deffn Method buffer:delete-char  (@var{buffer} @code{<text-buffer>}) (@var{n} @code{<top>})
+@end deffn
+
+@anchor{emacsy text buffer:delete-region}@deffn Generic buffer:delete-region
+@end deffn
+
+@deffn Method buffer:delete-region  (@var{buffer} @code{<text-buffer>}) (@var{start} @code{<top>}) (@var{end} @code{<top>})
+@end deffn
+
+@anchor{emacsy text append-next-kill}@defun append-next-kill [interactive?]
+@end defun
+
+@anchor{emacsy text backward-char}@defun backward-char [n]
+@end defun
+
+@anchor{emacsy text backward-delete-char}@defun backward-delete-char [n]
+Alias for delete-backward-char.
+
+@end defun
+
+@anchor{emacsy text backward-kill-word}@defun backward-kill-word [n]
+@end defun
+
+@anchor{emacsy text backward-word}@defun backward-word [n]
+@end defun
+
+@anchor{emacsy text beginning-of-buffer}@defun beginning-of-buffer [arg]
+@end defun
+
+@anchor{emacsy text beginning-of-line}@defun beginning-of-line [n]
+@end defun
+
+@anchor{emacsy text delete-backward-char}@defun delete-backward-char [n]
+Delete the previous N characters (following if N is negative).
+
+@end defun
+
+@anchor{emacsy text delete-char}@defun delete-char [n]
+@end defun
+
+@anchor{emacsy text delete-forward-char}@defun delete-forward-char [n]
+Delete the following N characters (previous if N is negative).
+
+@end defun
+
+@anchor{emacsy text delete-region}@defun delete-region [start] [end]
+@end defun
+
+@anchor{emacsy text end-of-buffer}@defun end-of-buffer [arg]
+@end defun
+
+@anchor{emacsy text end-of-line}@defun end-of-line [n]
+@end defun
+
+@anchor{emacsy text exchange-point-and-mark}@defun exchange-point-and-mark
+@end defun
+
+@anchor{emacsy text forward-char}@defun forward-char [n]
+@end defun
+
+@anchor{emacsy text forward-delete-char}@defun forward-delete-char [n]
+Alias for delete-forward-char.
+
+@end defun
+
+@anchor{emacsy text forward-line}@defun forward-line [n]
+@end defun
+
+@anchor{emacsy text forward-word}@defun forward-word [n]
+@end defun
+
+@anchor{emacsy text goto-char}@defun goto-char [point]
+@end defun
+
+@anchor{emacsy text insert}@defun insert . args
+@end defun
+
+@anchor{emacsy text kill-line}@defun kill-line [n]
+@end defun
+
+@anchor{emacsy text kill-region}@defun kill-region [start] [end]
+@end defun
+
+@anchor{emacsy text kill-word}@defun kill-word [n]
+@end defun
+
+@anchor{emacsy text mark-whole-buffer}@defun mark-whole-buffer
+@end defun
+
+@anchor{emacsy text move-beginning-of-line}@defun move-beginning-of-line [n]
+@end defun
+
+@anchor{emacsy text move-end-of-line}@defun move-end-of-line [n]
+@end defun
+
+@anchor{emacsy text next-line}@defun next-line [n]
+@end defun
+
+@anchor{emacsy text previous-line}@defun previous-line [n]
+@end defun
+
+@anchor{emacsy text re-search-backward}@defun re-search-backward regex [bound] [no-error?] [repeat]
+@end defun
+
+@anchor{emacsy text re-search-forward}@defun re-search-forward regex [bound] [no-error?] [repeat]
+@end defun
+
+@anchor{emacsy text self-insert-command}@defun self-insert-command [n]
+@end defun
+
+@anchor{emacsy text set-mark-command}@defun set-mark-command [arg]
+@end defun
+
+@anchor{emacsy text yank}@defun yank
+@end defun
+
+@anchor{emacsy text yank-pop}@defun yank-pop
+@end defun
+
+@c %**start of header
+@c %**end of header
+
+@node emacsy minibuffer
+@section emacsy minibuffer
+The minibuffer provides a rich interactive textual input system.  It
+offers @code{TAB} completion and history.  The implementation of it
+inherits from the @var{<text-buffer>}.
+
+@anchor{emacsy minibuffer <minibuffer>}@deftp Class <minibuffer>
+@end deftp
+
+@anchor{emacsy minibuffer minibuffer-local-map}@defvar minibuffer-local-map
 @end defvar
 
-@c snarfed from emacsy/minibuffer.scm:73
-@defvar minibuffer
-
+@anchor{emacsy minibuffer minibuffer}@defvar minibuffer
 @end defvar
 
-@c snarfed from emacsy/minibuffer.scm:76
-@defvar emacsy-display-minibuffer?
-
+@anchor{emacsy minibuffer emacsy-display-minibuffer?}@defvar emacsy-display-minibuffer?
 @end defvar
 
-@c snarfed from emacsy/minibuffer.scm:80
-@defvar ticks-per-second
-
+@anchor{emacsy minibuffer minibuffer-message-timeout}@defvar minibuffer-message-timeout
 @end defvar
 
-@c snarfed from emacsy/minibuffer.scm:90
-@defvar minibuffer-history
-
+@anchor{emacsy minibuffer ticks-per-second}@defvar ticks-per-second
 @end defvar
 
-@c snarfed from emacsy/minibuffer.scm:99
-When we show the minibuffer, we'll show the prompt, the contents (user
-editable), and the minibuffer-message if applicable.
-
-@c snarfed from emacsy/minibuffer.scm:103
-@deffn {Scheme Procedure} buffer:buffer-string (buffer <minibuffer>)
-
-@end deffn
-
-@c snarfed from emacsy/minibuffer.scm:106
-@deffn {Scheme Procedure} minibuffer-contents  #:optional (buffer minibuffer)
-
-@end deffn
-
-@c snarfed from emacsy/minibuffer.scm:110
-@deffn {Scheme Procedure} delete-minibuffer-contents  #:optional (buffer minibuffer)
-
-@end deffn
-
-@c snarfed from emacsy/minibuffer.scm:146
-@deffn {Scheme Procedure} minibuffer-message string . args
-
-@end deffn
-
-@c snarfed from emacsy/minibuffer.scm:150
-@subsection read-from-minibuffer
-
-@c snarfed from emacsy/minibuffer.scm:153
-history can be #f, a symbol, or a <cursor-list>.
-
-@c snarfed from emacsy/minibuffer.scm:251
-@deffn {Scheme Procedure} try-completion string collection  #:optional (predicate (const #t))
-
-@end deffn
-
-@c snarfed from emacsy/minibuffer.scm:255
-@deffn {Scheme Procedure} all-completions string collection  #:optional (predicate (const #t))
-
-@end deffn
-
-@c snarfed from emacsy/minibuffer.scm:259
-@deffn {Scheme Procedure} collection->completer collection  #:optional (predicate (const #t))
-
-@end deffn
-
-@c snarfed from emacsy/minibuffer.scm:269
-@deffn {Scheme Procedure} completing-read prompt collection  #:key predicate (const #t) (require-match? #f) (initial-input #f) (history (what-command-am-i?)) (to-string #f)
-
-@end deffn
-
-@c snarfed from emacsy/minibuffer.scm:299
-@deffn {Scheme Procedure} apropos-module rgx module
-
-@end deffn
-
-@c snarfed from emacsy/minibuffer.scm:303
-@deffn {Scheme Procedure} command-completion-function text cont?
-
-@end deffn
-
-@c snarfed from emacsy/minibuffer.scm:321
-We want to be able to look up file names.
-
-@c snarfed from emacsy/minibuffer.scm:324
-@deffn {Scheme Procedure} expand-file-name file-name
-
-@end deffn
-
-@c snarfed from emacsy/minibuffer.scm:335
-@deffn {Scheme Procedure} files-in-dir dirname
-
-@end deffn
-
-@c snarfed from emacsy/minibuffer.scm:382
-@deffn {Scheme Procedure} canonize-file-name name
-
-@end deffn
-
-@c snarfed from emacsy/minibuffer.scm:401
-@deffn {Scheme Procedure} read-file-name prompt  #:key dir default-file-name initial predicate history
-
-@end deffn
-
-@c snarfed from emacsy/minibuffer.scm:417
-@defvar default-directory
-
+@anchor{emacsy minibuffer minibuffer-history}@defvar minibuffer-history
 @end defvar
 
-@c snarfed from emacsy/minibuffer.scm:420
-@defvar file-name-completion-function
+@anchor{emacsy minibuffer minibuffer-contents}@defun minibuffer-contents [buffer]
+@end defun
 
-@end defvar
+@anchor{emacsy minibuffer delete-minibuffer-contents}@defun delete-minibuffer-contents [buffer]
+@end defun
 
-@c snarfed from emacsy/minibuffer.scm:424
-@subsection Minibuffer History
+@anchor{emacsy minibuffer minibuffer-message}@defun minibuffer-message string . args
+@end defun
 
-@c snarfed from emacsy/minibuffer.scm:427
-@deffn {Scheme Procedure} make-history  #:optional (list (quote )) (index #f)
+@anchor{emacsy minibuffer read-from-minibuffer}@defun read-from-minibuffer prompt [initial-contents] [#:read] [#:keymap] [#:history]
+@var{history} can be @code{#f}, a symbol, or a @var{<cursor-list>}.
 
-@end deffn
+@end defun
 
-@c snarfed from emacsy/minibuffer.scm:433
-@deffn {Scheme Procedure} history-insert! history value
+@anchor{emacsy minibuffer try-completion}@defun try-completion string collection [predicate]
+@end defun
 
-@end deffn
+@anchor{emacsy minibuffer all-completions}@defun all-completions string collection [predicate]
+@end defun
 
-@c snarfed from emacsy/minibuffer.scm:437
-@deffn {Scheme Procedure} history-ref history
+@anchor{emacsy minibuffer collection->completer}@defun collection->completer collection [predicate]
+@end defun
 
-@end deffn
+@anchor{emacsy minibuffer completing-read}@defun completing-read prompt collection [#:predicate] [#:require-match?] [#:initial-input] [#:history] [#:to-string]
+@end defun
 
-@c snarfed from emacsy/minibuffer.scm:441
-@deffn {Scheme Procedure} history-set! history value
+@anchor{emacsy minibuffer apropos-module}@defun apropos-module rgx module
+Return a list of accessible variable names for a given module.
 
-@end deffn
+@end defun
 
-@c snarfed from emacsy/minibuffer.scm:445
-@deffn {Interactive Procedure} exit-minibuffer
-@kindex exit-minibuffer
+@anchor{emacsy minibuffer command-completion-function}@defun command-completion-function text cont?
+@end defun
 
-@end deffn
+@anchor{emacsy minibuffer expand-file-name}@defun expand-file-name file-name
+@end defun
 
-@c snarfed from emacsy/minibuffer.scm:450
-@deffn {Interactive Procedure} minibuffer-complete
-@kindex minibuffer-complete
+@anchor{emacsy minibuffer contract-file-name}@defun contract-file-name file-name
+@end defun
 
-@end deffn
+@anchor{emacsy minibuffer canonize-file-name}@defun canonize-file-name name
+@end defun
 
-@c snarfed from emacsy/minibuffer.scm:454
-@deffn {Interactive Procedure} next-match
-@kindex next-match
+@anchor{emacsy minibuffer read-file-name}@defun read-file-name prompt [#:dir] [#:default-file-name] [#:initial] [#:predicate] [#:history]
+@end defun
 
-@end deffn
+@anchor{emacsy minibuffer file-name-completion-function}@defun file-name-completion-function text cont?
+@end defun
 
-@c snarfed from emacsy/minibuffer.scm:458
-@deffn {Interactive Procedure} previous-match
-@kindex previous-match
+@anchor{emacsy minibuffer make-history}@defun make-history [list] [index]
+@end defun
 
-@end deffn
+@anchor{emacsy minibuffer history-insert!}@defun history-insert! history value
+@end defun
 
-@c snarfed from emacsy/minibuffer.scm:462
-@deffn {Interactive Procedure} minibuffer-complete-word
-@kindex minibuffer-complete-word
+@anchor{emacsy minibuffer history-ref}@defun history-ref history
+@end defun
 
-@end deffn
+@anchor{emacsy minibuffer history-set!}@defun history-set! history value
+@end defun
 
-@c snarfed from emacsy/minibuffer.scm:466
-@deffn {Interactive Procedure} minibuffer-completion-help
-@kindex minibuffer-completion-help
+@anchor{emacsy minibuffer exit-minibuffer}@defun exit-minibuffer
+@end defun
 
-@end deffn
+@anchor{emacsy minibuffer minibuffer-complete}@defun minibuffer-complete
+@end defun
 
-@c snarfed from emacsy/minibuffer.scm:470
-Some commands for manipulating the minibuffer history.
+@anchor{emacsy minibuffer minibuffer-complete-word}@defun minibuffer-complete-word
+@end defun
 
-@c snarfed from emacsy/minibuffer.scm:473
-@deffn {Interactive Procedure} previous-history-element  #:optional (n 1)
-@kindex previous-history-element  #:optional (n 1)
+@anchor{emacsy minibuffer minibuffer-completion-help}@defun minibuffer-completion-help
+@end defun
 
-@end deffn
+@anchor{emacsy minibuffer next-history-element}@defun next-history-element [n]
+@end defun
 
-@node Core
-@section Core
+@anchor{emacsy minibuffer next-match}@defun next-match
+@end defun
 
+@anchor{emacsy minibuffer previous-history-element}@defun previous-history-element [n]
+@end defun
+
+@anchor{emacsy minibuffer previous-match}@defun previous-match
+@end defun
+
+@c %**start of header
+@c %**end of header
+
+@node emacsy core
+@section emacsy core
 Now we're going to put in place some core functionality that makes
 Emacsy an Emacs-like library.
 
+@anchor{emacsy core read-from-mouse}@defun read-from-mouse [prompt]
+@end defun
 
-@c snarfed from emacsy/core.scm:72
-@defvar global-map
-We need a global keymap.
+@anchor{emacsy core track-mouse}@defspec track-mouse e ...
+@end defspec
+
+@anchor{emacsy core global-map}@defvar global-map
 @end defvar
 
-@c snarfed from emacsy/core.scm:75
-@defvar special-event-map
-
+@anchor{emacsy core special-event-map}@defvar special-event-map
 @end defvar
 
-@c snarfed from emacsy/core.scm:78
-@defvar emacsy-quit-application?
-
+@anchor{emacsy core emacsy-quit-application?}@defvar emacsy-quit-application?
 @end defvar
 
-@c snarfed from emacsy/core.scm:87
-@defvar messages
-
+@anchor{emacsy core buffer-classes}@defvar buffer-classes
 @end defvar
 
-@c snarfed from emacsy/core.scm:96
-@defvar emacsy-send-mouse-movement-events?
-Sometimes we may want to track the motion events generated by a mouse.
-We don't do this all the time because it seems unnecessarily taxing.
+@anchor{emacsy core messages}@defvar messages
 @end defvar
 
-@c snarfed from emacsy/core.scm:103
-@deffn {Scheme Procedure} current-active-maps
+@anchor{emacsy core emacsy-send-mouse-movement-events?}@defvar emacsy-send-mouse-movement-events?
+@end defvar
 
-@end deffn
+@anchor{emacsy core current-minor-mode-maps}@defun current-minor-mode-maps
+@end defun
 
-@c snarfed from emacsy/core.scm:108
-@deffn {Scheme Procedure} universal-argument-ref
+@anchor{emacsy core current-active-maps}@defun current-active-maps
+@end defun
 
-@end deffn
+@anchor{emacsy core universal-argument-ref}@defun universal-argument-ref
+@end defun
 
-@c snarfed from emacsy/core.scm:112
-@deffn {Scheme Procedure} universal-argument-pop!
+@anchor{emacsy core universal-argument-pop!}@defun universal-argument-pop!
+@end defun
 
-@end deffn
+@anchor{emacsy core universal-argument-push!}@defun universal-argument-push! arg
+@end defun
 
-@c snarfed from emacsy/core.scm:116
-@deffn {Scheme Procedure} universal-argument-push! arg
+@anchor{emacsy core emacsy-echo-area}@defun emacsy-echo-area
+@end defun
 
-@end deffn
+@anchor{emacsy core current-message}@defun current-message
+@end defun
 
-@c snarfed from emacsy/core.scm:120
-@deffn {Interactive Procedure} switch-to-buffer  #:optional buffer
-@kindex switch-to-buffer  #:optional buffer
+@anchor{emacsy core clear-echo-area}@defun clear-echo-area
+@end defun
 
-@end deffn
+@anchor{emacsy core emacsy-message-or-echo-area}@defun emacsy-message-or-echo-area
+@end defun
 
-@c snarfed from emacsy/core.scm:172
-@deffn {Scheme Procedure} emacsy-echo-area
+@anchor{emacsy core emacsy-minibuffer-point}@defun emacsy-minibuffer-point
+@end defun
 
-@end deffn
+@anchor{emacsy core emacsy-run-hook}@defun emacsy-run-hook hook . args
+@end defun
 
-@c snarfed from emacsy/core.scm:176
-@deffn {Scheme Procedure} current-message
+@anchor{emacsy core emacsy-terminate-hook}@defvar emacsy-terminate-hook
+@end defvar
 
-@end deffn
+@anchor{emacsy core emacsy-terminate}@defun emacsy-terminate
+@end defun
 
-@c snarfed from emacsy/core.scm:180
-@deffn {Scheme Procedure} emacsy-message . args
+@anchor{emacsy core emacsy-tick}@defun emacsy-tick
+@end defun
 
-@end deffn
+@anchor{emacsy core emacsy-initialize}@defun emacsy-initialize interactive?
+@end defun
 
-@c snarfed from emacsy/core.scm:187
-@deffn {Scheme Procedure} clear-echo-area
-When the minibuffer is entered, we want to clear the echo-area.
-Because the echo-area is defined in core, it seems best to deal with
-it in core rather than placing echo-area handling code in minibuffer.
-@end deffn
+@anchor{emacsy core fundamental-map}@defvar fundamental-map
+@end defvar
 
-@c snarfed from emacsy/core.scm:193
-@deffn {Scheme Procedure} emacsy-message-or-echo-area
-These are most of the C API calls.
-@end deffn
+@anchor{emacsy core fundamental-mode}@defvar fundamental-mode
+@end defvar
 
-@c snarfed from emacsy/core.scm:197
-@deffn {Scheme Procedure} emacsy-minibuffer-point
+@anchor{emacsy core make-text-buffer}@defun make-text-buffer [name]
+@end defun
 
-@end deffn
+@anchor{emacsy core scratch}@defvar scratch
+@end defvar
 
-@c snarfed from emacsy/core.scm:201
-@deffn {Scheme Procedure} emacsy-run-hook hook . args
+@anchor{emacsy core eval-expression}@defun eval-expression [expression]
+@end defun
 
-@end deffn
+@anchor{emacsy core execute-extended-command}@defun execute-extended-command [n]
+@end defun
 
-@c snarfed from emacsy/core.scm:207
-@deffn {Scheme Procedure} emacsy-terminate
+@anchor{emacsy core find-file}@defun find-file [file-name]
+@end defun
 
-@end deffn
+@anchor{emacsy core kill-buffer}@defun kill-buffer [buffer]
+Safe variant of kill-buffer.
 
-@c snarfed from emacsy/core.scm:211
-@deffn {Scheme Procedure} emacsy-tick
+@end defun
 
-@end deffn
+@anchor{emacsy core load-file}@defun load-file [filename]
+@end defun
 
-@c snarfed from emacsy/core.scm:265
-@deffn {Scheme Procedure} emacsy-initialize interactive?
+@anchor{emacsy core new-buffer}@defun new-buffer [name]
+@end defun
 
-@end deffn
+@anchor{emacsy core quit-application}@defun quit-application
+@end defun
 
-@c snarfed from emacsy/core.scm:269
-@deffn {Interactive Procedure} eval-expression  #:optional epression
-@kindex eval-expression  #:optional epression
-There is one command that I consider fundamental for an Emacs-like
-program.  Whenever I'm presented with a program that claims to be
-Emacs-like, I try this out @verb{|M-: (+ 1 2)|}. If it doesn't work then
-it may have Emacs-like key bindings, but it's not Emacs-like.  That
-command is [[eval-expression]].  Let's write it.
-@end deffn
+@anchor{emacsy core switch-to-buffer}@defun switch-to-buffer [buffer] [buffer-class-arg]
+@end defun
 
-@c snarfed from emacsy/core.scm:281
-@deffn {Interactive Procedure} execute-extended-command  #:optional (n 1)
-@kindex execute-extended-command  #:optional (n 1)
-The second fundamental command is [[execute-extended-command]] invoked
-with @verb{|M-x|}.
-@end deffn
+@anchor{emacsy core universal-argument}@defun universal-argument
+Universal argument is used as numerical input for many functions.
 
-@c snarfed from emacsy/core.scm:286
-@deffn {Interactive Procedure} quit-application
-@kindex quit-application
+@end defun
 
-@end deffn
+@c %**start of header
+@c %**end of header
 
-@c snarfed from emacsy/core.scm:290
-@deffn {Interactive Procedure} universal-argument
-@kindex universal-argument
-This [[universal-argument]] command is written using a different style
-than is typical for interative Emacs commands.  Most Emacs commands
-are written with their state, keymaps, and ancillary procedures as
-public variables.  This style has a benefit of allowing one to
-manipulate or extend some pieces; however, there are some benefits to
-having everything encapsulated in this command procedure.  For
-instance, if the minibuffer were written in this style, one could
-invoke recursive minibuffers.
-@end deffn
-
-@c snarfed from emacsy/core.scm:301
-@deffn {Interactive Procedure} load-file  #:optional file-name
-@kindex load-file  #:optional file-name
-We want to be able to load a scheme file.
-@c todo {We should have aread-filename procedure.}
-@end deffn
-
-@c snarfed from emacsy/core.scm:396
-The *scratch* buffer.
-
-@c snarfed from emacsy/core.scm:404
-Override kill-buffer; make sure the buffer list does not become empty.
-
-@c snarfed from emacsy/core.scm:417
-@deffn {Interactive Procedure} find-file  #:optional file-name
-@kindex find-file  #:optional file-name
-
-@end deffn
-
-@node Advice
-@section Advice
-
+@node emacsy advice
+@section emacsy advice
 @quotation
 Wise men don't need advice.  Fools won't take it.
+
 @author Benjamin Franklin
 @end quotation
 
@@ -1796,216 +1591,226 @@ Wise men don't need advice.  Fools won't take it.
 @c Nobody can give you wiser advice than yourself.
 @c @author Marcus Tullius Cicero
 @c @end quotation
-
 @quotation
 No enemy is worse than bad advice.
+
 @author Sophocles
 @end quotation
 
-Emacs has a facility to define ``advice'' these are pieces of code
-that run before, after, or around an already defined function.  This
-@url{"http://electricimage.net/cupboard/2013/05/04/on-defadvice/",article}
+Emacs has a facility to define ``advice'' these are pieces of code that
+run before, after, or around an already defined function.  This
+@uref{"http://electricimage.net/cupboard/2013/05/04/on-defadvice/",article}
 provides a good example.
 
+@c %**start of header
+@c %**end of header
 
-@c snarfed from emacsy/advice.scm:50
-@deftp {Record} <record-of-advice>
-How will this work?  Before we try to make the macro, let's focus on
-building up the functions.  We want to have a function that we can
-substitute for the original function which will have a number of
-before, after, and around pieces of advice that can be attached to it.
-@end deftp
-
-@c snarfed from emacsy/advice.scm:57
-@deftp {Record} <piece-of-advice>
-
-@end deftp
-
-@node Window
-@section Window
-
+@node emacsy window
+@section emacsy window
 Emacsy aims to offer the minimal amount of intrusion to acquire big
 gains in program functionality.  Windows is an optional module for
 Emacsy.  If you want to offer windows that behave like Emacs windows,
 you can, but you aren't required to.
 
-
-@c snarfed from emacsy/window.scm:51
-@deftp {Class} <window>
-The window class contains a renderable window that is associated with
-a buffer.
+@anchor{emacsy window <window>}@deftp Class <window>
 @end deftp
 
-@c snarfed from emacsy/window.scm:56
-@deftp {Class} <internal-window>
-The internal window class contains other windows.
+@anchor{emacsy window <internal-window>}@deftp Class <internal-window>
 @end deftp
 
-@c snarfed from emacsy/window.scm:60
-@defvar root-window
+@anchor{emacsy window window?}@defun window? o
+@end defun
 
+@anchor{emacsy window split-window}@defun split-window [window] [size] [side]
+@end defun
+
+@anchor{emacsy window window-buffer}@deffn Generic window-buffer
+@end deffn
+
+@deffn Method window-buffer
+@end deffn
+
+@anchor{emacsy window window-children}@deffn Generic window-children
+@end deffn
+
+@deffn Method window-children
+@end deffn
+
+@anchor{emacsy window orientation}@deffn Generic orientation
+@end deffn
+
+@deffn Method orientation
+@end deffn
+
+@anchor{emacsy window user-data}@deffn Generic user-data
+@end deffn
+
+@deffn Method user-data
+@end deffn
+
+@deffn Method user-data
+@end deffn
+
+@anchor{emacsy window window-list}@defun window-list [w]
+@end defun
+
+@anchor{emacsy window root-window}@defvar root-window
 @end defvar
 
-@c snarfed from emacsy/window.scm:63
-@defvar window-configuration-change-hook
-
+@anchor{emacsy window current-window}@defvar current-window
 @end defvar
 
-@c snarfed from emacsy/window.scm:66
-@defvar current-window
+@anchor{emacsy window selected-window}@defun selected-window
+@end defun
 
+@anchor{emacsy window window-configuration-change-hook}@defvar window-configuration-change-hook
 @end defvar
 
-@c snarfed from emacsy/window.scm:69
-@deffn {Scheme Procedure} initialize (obj <internal-window>) initargs
-
+@anchor{emacsy window window-clone}@deffn Generic window-clone
 @end deffn
 
-@c snarfed from emacsy/window.scm:73
-@deffn {Scheme Procedure} window? o
-
+@deffn Method window-clone  (@var{window} @code{<window>})
 @end deffn
 
-@c snarfed from emacsy/window.scm:77
-@deffn {Scheme Procedure} window-live? o
+@anchor{emacsy window delete-other-windows}@defun delete-other-windows [window]
+@end defun
 
-@end deffn
+@anchor{emacsy window delete-window}@defun delete-window [window]
+@end defun
 
-@c snarfed from emacsy/window.scm:81
-@deffn {Scheme Procedure} frame-root-window
+@anchor{emacsy window other-window}@defun other-window [count]
+@end defun
 
-@end deffn
+@anchor{emacsy window recenter-top-bottom}@defun recenter-top-bottom [arg]
+@end defun
 
-@c snarfed from emacsy/window.scm:85
-@deffn {Scheme Procedure} edges->bcoords edges
-Emacs uses the edges of windows @verb{|(left top right bottom)|}, but
-I'm more comfortable using bounded coordinate systems
-@verb{|(left bottom width height)|}.  So let's write some converters.
-@end deffn
+@anchor{emacsy window split-window-below}@defun split-window-below [size]
+@end defun
 
-@c snarfed from emacsy/window.scm:91
-@deffn {Scheme Procedure} bcoords->edges coords
+@anchor{emacsy window split-window-right}@defun split-window-right [size]
+@end defun
 
-@end deffn
+@c %**start of header
+@c %**end of header
 
-@c snarfed from emacsy/window.scm:150
-@deffn {Scheme Procedure} window-clone (window <window>)
+@node emacsy help
+@section emacsy help
+@anchor{emacsy help describe-command}@defun describe-command [command]
+Display the full documentation of procedure @var{command} (a symbol).
+When called from scheme, @var{command} may also be a procedure object.
 
-@end deffn
+@end defun
 
-@c snarfed from emacsy/window.scm:154
-@deffn {Scheme Procedure} selected-window
+@anchor{emacsy help describe-function}@defun describe-function [function]
+Display the full documentation of procedure @var{function} (a symbol).
+When called from scheme, @var{function} may also be a procedure object.
 
-@end deffn
+@end defun
 
-@c snarfed from emacsy/window.scm:164
-@deffn {Scheme Procedure} update-window (window <internal-window>)
+@anchor{emacsy help describe-variable}@defun describe-variable [variable]
+Display the full documentation of @var{variable} (a symbol).  Also
+return the documentation as a string.
 
-@end deffn
+@end defun
 
-@c snarfed from emacsy/window.scm:168
-@deffn {Scheme Procedure} window-tree (w <internal-window>)
+@c %**start of header
+@c %**end of header
 
-@end deffn
-
-@c snarfed from emacsy/window.scm:172
-@deffn {Scheme Procedure} window-tree (w <window>)
-
-@end deffn
-
-@c snarfed from emacsy/window.scm:182
-@deffn {Scheme Procedure} window-list  #:optional (w root-window)
-
-@end deffn
-
-@c snarfed from emacsy/window.scm:186
-@deffn {Interactive Procedure} split-window  #:optional (window (selected-window)) (size 0.5) (side (quote below))
-@kindex split-window  #:optional (window (selected-window)) (size 0.5) (side (quote below))
-Be careful with @verb{|deep-clone|}. If you deep clone one window that
-has references to other windows, you will clone entire object graph.
-@end deffn
-
-@c snarfed from emacsy/window.scm:219
-@deffn {Interactive Procedure} split-window-below  #:optional (size 0.5)
-@kindex split-window-below  #:optional (size 0.5)
-
-@end deffn
-
-@c snarfed from emacsy/window.scm:223
-@deffn {Interactive Procedure} split-window-right  #:optional (size 0.5)
-@kindex split-window-right  #:optional (size 0.5)
-
-@end deffn
-
-@c snarfed from emacsy/window.scm:227
-@deffn {Interactive Procedure} delete-window  #:optional (window (selected-window))
-@kindex delete-window  #:optional (window (selected-window))
-
-@end deffn
-
-@c snarfed from emacsy/window.scm:237
-@deffn {Interactive Procedure} other-window  #:optional (count 1)
-@kindex other-window  #:optional (count 1)
-
-@end deffn
-
-@c snarfed from emacsy/window.scm:242
-Cycling order for recenter-top-bottom.
-
-@c snarfed from emacsy/window.scm:247
-@deffn {Interactive Procedure} recenter-top-bottom  #:optional arg
-@kindex recenter-top-bottom  #:optional arg
-
-@end deffn
-
-@node Help
-@section Help
-
-
-@c snarfed from emacsy/help.scm:35
-@deffn {Interactive Procedure} describe-variable  #:optional symbol
-@kindex describe-variable  #:optional symbol
-
-@end deffn
-
-@c snarfed from emacsy/help.scm:48
-@deffn {Interactive Procedure} describe-command  #:optional symbol
-@kindex describe-command  #:optional symbol
-
-@end deffn
-
-@node Self-doc
-@section Self-doc
-
+@node emacsy self-doc
+@section emacsy self-doc
 Emacs offers a fantastic comprehensive help system.  Emacsy intends to
 replicate most of this functionality.  One distinction that would be
 nice to make is to partition Scheme values into procedures, variables,
 and parameters.  In Scheme, all these kinds of values are the handled
 the same way.  In Emacs, each are accessible by the help system
-distinctly.  For instance, [[C-h f]] looks up functions, [[C-h v]]
-looks up variables.  In addition to defining what kind of value a
-variable holds, this also allows one to include documentation for
-values which is not included in Guile Scheme by default. (XXX fact
-check.)
+distinctly.  For instance, [[C-h f]] looks up functions, [[C-h v]] looks
+up variables.  In addition to defining what kind of value a variable
+holds, this also allows one to include documentation for values which is
+not included in Guile Scheme by default.  (XXX fact check.)
 
+@anchor{emacsy self-doc emacsy-collect-kind}@defun emacsy-collect-kind module kind [depth]
+Return the symbols that are of the variable, parameter, or command kind.
+Inspects symbols defined locally within the module and of the interfaces
+it includes (up to a given depth).
 
-@c snarfed from emacsy/self-doc.scm:69
-@deffn {Scheme Procedure} variable-documentation variable-or-symbol
-XXX Rename from variable-documentation to just documentation.
-@end deffn
+@end defun
 
-@c snarfed from emacsy/self-doc.scm:73
-@deffn {Scheme Procedure} emacsy-collect-kind module kind  #:optional (depth 0)
-We also want to be able to collect up all the variables in some given
-module.
-@end deffn
+@anchor{emacsy self-doc emacsy-kind-ref}@defun emacsy-kind-ref object
+Return the kind for the OBJECT.
 
-@c snarfed from emacsy/self-doc.scm:78
+@end defun
 
+@anchor{emacsy self-doc emacsy-kind-set!}@defun emacsy-kind-set! object kind
+Return the kind for the OBJECT.
 
-@c snarfed from emacsy/self-doc.scm:82
+@end defun
 
+@anchor{emacsy self-doc documentation}@defun documentation variable-or-symbol
+@end defun
 
-@c snarfed from emacsy/self-doc.scm:86
-Parameters behave similarly to variables; however, whenever they are
-defined, their values are set.
+@anchor{emacsy self-doc define-variable}@defspec define-variable name value documentation
+@defspecx define-variable name value
+@end defspec
+
+@anchor{emacsy self-doc define-documentation}@defspec define-documentation name documentation
+@end defspec
+
+@anchor{emacsy self-doc define-parameter}@defspec define-parameter name value documentation
+@defspecx define-parameter name value
+@end defspec
+
+@c %**start of header
+@c %**end of header
+
+@node emacsy introspection
+@section emacsy introspection
+@anchor{emacsy introspection all-modules}@defun all-modules
+@end defun
+
+@anchor{emacsy introspection all-variables}@defun all-variables [module]
+@end defun
+
+@anchor{emacsy introspection find-module}@defun find-module mod-name
+@end defun
+
+@anchor{emacsy introspection find-object}@defun find-object o [alist]
+@end defun
+
+@anchor{emacsy introspection module-file-name}@defun module-file-name module-name
+@end defun
+
+@anchor{emacsy introspection module-location}@defun module-location name
+@end defun
+
+@anchor{emacsy introspection module-name?}@defun module-name? module-name
+@end defun
+
+@anchor{emacsy introspection object-name}@defun object-name o [module]
+@end defun
+
+@anchor{emacsy introspection object-type}@defun object-type o
+@end defun
+
+@anchor{emacsy introspection program-location}@defun program-location p
+@end defun
+
+@anchor{emacsy introspection program-module}@defun program-module p
+@end defun
+
+@anchor{emacsy introspection submodules}@defun submodules mod
+@end defun
+
+@anchor{emacsy introspection symbol->object}@defun symbol->object sym
+@end defun
+
+@anchor{emacsy introspection symbol-location}@defun symbol-location sym
+@end defun
+
+@anchor{emacsy introspection symbol-module}@defun symbol-module sym . all
+@end defun
+
+@anchor{emacsy introspection symbol-type}@defun symbol-type o
+@end defun
+
+@anchor{emacsy introspection xassq}@defun xassq o alist
+@end defun

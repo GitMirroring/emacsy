@@ -17,14 +17,20 @@
 ;;; You should have received a copy of the GNU General Public License
 ;;; along with Emacsy.  If not, see <http://www.gnu.org/licenses/>.
 
-;; We generate the file @file{example/hello-emacsy.c.x} by running the
-;; command: @code{guile-snarf example/hello-emacsy.c}.  Emacsy can now
-;; access and alter the application's internal state.
+;;(define-module (hello-emacsy) #:use-module (emacsy emacsy))
+;;; Commentary:
+
+;;We generate the file @file{example/hello-emacsy.c.x} by running the
+;;command: @code{guile-snarf example/hello-emacsy.c}.  Emacsy can now
+;;access and alter the application's internal state.
 ;;.
 
-;; @subsection Changing the UI Now let's use these new procedures to
-;; create interactive commands and bind them to keys by changing our
-;; config file @file{example/hello-emacsy.scm}.
+;;@subsection Changing the UI Now let's use these new procedures to
+;;create interactive commands and bind them to keys by changing our
+;;config file @file{example/hello-emacsy.scm}.
+
+;;; Code:
+
 (use-modules (emacsy emacsy))
 
 ;;.

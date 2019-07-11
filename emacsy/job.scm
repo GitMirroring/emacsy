@@ -68,7 +68,7 @@
       (job-id->job job-or-jid)))
 
 (define* (make-job thunk)
-  "Creates a coroutine that has some job control."
+  "Create a coroutine that has some job control."
   (let ((job (%make-job next-job-id 'baby #f #f)))
    (define (handler cont key . args)
      (define (resume . args)
@@ -119,7 +119,7 @@
      (set-job-cont! job #f))))
 
 (define (wait-for-job job-or-jid)
-  "Waits for a job to complete."
+  "Wait for a job to complete."
   ;; XXX This should be smarter than polling.
   (let ((job (coerce-to-job job-or-jid)))
     (while (not (eq? (job-state job) 'zombie))
@@ -135,5 +135,5 @@
            return-value)))
 
 (define (get-job-id)
-  "Returns the job-id within the job."
+  "Return the job-id within the job."
   (job-id (couser-data)))

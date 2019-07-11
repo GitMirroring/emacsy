@@ -19,28 +19,27 @@
 
 ;;; Commentary:
 
-;; @node Advice
-;; @section Advice
+;;@section emacsy advice
 
-;; @quotation
-;; Wise men don't need advice.  Fools won't take it.
-;; @author Benjamin Franklin
-;; @end quotation
+;;@quotation
+;;Wise men don't need advice.  Fools won't take it.
+;;@author Benjamin Franklin
+;;@end quotation
 
-;; @c @quotation
-;; @c Nobody can give you wiser advice than yourself.
-;; @c @author Marcus Tullius Cicero
-;; @c @end quotation
+;;@c @quotation
+;;@c Nobody can give you wiser advice than yourself.
+;;@c @author Marcus Tullius Cicero
+;;@c @end quotation
 
-;; @quotation
-;; No enemy is worse than bad advice.
-;; @author Sophocles
-;; @end quotation
+;;@quotation
+;;No enemy is worse than bad advice.
+;;@author Sophocles
+;;@end quotation
 
-;; Emacs has a facility to define ``advice'' these are pieces of code
-;; that run before, after, or around an already defined function.  This
-;; @url{"http://electricimage.net/cupboard/2013/05/04/on-defadvice/",article}
-;; provides a good example.
+;;Emacs has a facility to define ``advice'' these are pieces of code
+;;that run before, after, or around an already defined function.  This
+;;@url{"http://electricimage.net/cupboard/2013/05/04/on-defadvice/",article}
+;;provides a good example.
 
 ;;; Code:
 
@@ -59,7 +58,6 @@
   (around     advice-around    set-advice-around!)
   (after      advice-after     set-advice-after!))
 
-;;.
 (define-record-type <piece-of-advice>
   (make-piece-of-advice procedure name class priority flag)
   piece-of-advice?

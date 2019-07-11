@@ -20,13 +20,12 @@
 
 ;;; Commentary:
 
-;; @node Window
-;; @section Window
+;;@section emacsy window
 ;;
-;; Emacsy aims to offer the minimal amount of intrusion to acquire big
-;; gains in program functionality.  Windows is an optional module for
-;; Emacsy.  If you want to offer windows that behave like Emacs windows,
-;; you can, but you aren't required to.
+;;Emacsy aims to offer the minimal amount of intrusion to acquire big
+;;gains in program functionality.  Windows is an optional module for
+;;Emacsy.  If you want to offer windows that behave like Emacs windows,
+;;you can, but you aren't required to.
 
 ;;; Code:
 
@@ -45,6 +44,7 @@
             window-list
             root-window
             current-window
+            selected-window
             window-configuration-change-hook
             window-clone))
 
@@ -64,42 +64,34 @@
   (orientation #:accessor orientation #:init-keyword #:orientation #:init-value 'vertical) ; or 'horizontal
   (size #:accessor size #:init-keyword #:size #:init-value .5))
 
-;;.
-(define-public root-window (make <window>))
+(define root-window (make <window>))
 
-;;.
 (define-variable window-configuration-change-hook (make-hook 1) "This hook is called when a window is split.")
 
-;;.
 (define current-window #f)
 
-;;.
 (define-method (initialize (obj <internal-window>) initargs)
   (next-method)
   (for-each (lambda (window)
     (set! (window-parent window) obj)) (window-children obj)))
 
-;;.
 (define (window? o)
   (or (is-a? o <window>) (is-a? o <internal-window>)))
 
-;;.
 (define (window-live? o)
   (is-a? o <window>))
 
-;;.
 (define (frame-root-window)
   root-window)
 
-;; Emacs uses the edges of windows @verb{|(left top right bottom)|}, but
+;; Emacs uses the edges of windows @code{(left top right bottom)}, but
 ;; I'm more comfortable using bounded coordinate systems
-;; @verb{|(left bottom width height)|}.  So let's write some converters.
+;; @code{(left bottom width height)}.  So let's write some converters.
 (define (edges->bcoords edges)
   (match edges
    ((left top right bottom)
     (list left bottom (- right left) (- top bottom)))))
 
-;;.
 (define (bcoords->edges coords)
   (match coords
   ((x y w h)
@@ -160,12 +152,10 @@
                       (set! (window-buffer current-window) (current-buffer))
                       result))))
 
-;;.
 (define-method (window-clone (window <window>))
   (shallow-clone window))
 
-;;.
-(define-public (selected-window)
+(define (selected-window)
   current-window)
 
 ;; If the internal window size is changed, we want to update the sizes of
@@ -174,7 +164,6 @@
 ;; solver routine, so I'm just going to construct the matrix and its
 ;; inverse.  (I wish guile-num were around.)
 
-;;.
 (define-method (update-window (window <internal-window>))
  #f
  (when #f
@@ -185,11 +174,9 @@
       ;;; <window:Update horizontal window.>=
       #t))))
 
-;;.
 (define-method (window-tree (w <internal-window>))
   (map window-tree (window-children w)))
 
-;;.
 (define-method (window-tree (w <window>))
   w)
 
@@ -199,11 +186,10 @@
           (else (append (flatten (car x))
                         (flatten (cdr x))))))
 
-;;.
 (define* (window-list #:optional (w root-window))
   (flatten (window-tree w)))
 
-;; Be careful with @verb{|deep-clone|}. If you deep clone one window that
+;; Be careful with @code{deep-clone}. If you deep clone one window that
 ;; has references to other windows, you will clone entire object graph.
 (define-interactive (split-window #:optional (window (selected-window)) (size 0.5) (side 'below)) #t)
 
@@ -236,15 +222,12 @@
     (update-window internal-window)
   internal-window))
 
-;;.
 (define-interactive (split-window-below #:optional (size .5))
   (split-window (selected-window) size 'below))
 
-;;.
 (define-interactive (split-window-right #:optional (size .5))
   (split-window (selected-window) size 'right))
 
-;;.
 (define-interactive (delete-window #:optional (window (selected-window)))
   (let ((p (window-parent window)))
     ;; Only delete if it has a parent.
@@ -263,13 +246,11 @@
         ;;      #t))
 ))))
 
-;;
 (define-interactive (delete-other-windows #:optional (window (selected-window)))
   (set! root-window (make <internal-window> #:window-children (list window)))
   (set! current-window window)
   (run-hook window-configuration-change-hook root-window))
 
-;;.
 (define-interactive (other-window #:optional (count 1))
   (let* ((lst (window-list root-window))
          (index (member-ref current-window lst)))
@@ -279,11 +260,10 @@
 
 (define recenter-last-op #f)
 ;; Cycling order for recenter-top-bottom.
-;;.
+
 (define-variable recenter-positions '(middle top bottom)
   "Cycling order for recenter-top-bottom.")
 
-;;.
 (define-interactive (recenter-top-bottom #:optional arg)
   (cond (arg => recenter)
         (else

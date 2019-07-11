@@ -19,63 +19,62 @@
 
 ;;; Commentary:
 
-;; @node Keymap
-;; @section Keymap
+;;@section emacsy keymap
 
-;; The keymap stores the mapping between key strokes---or events---and
-;; commands.  Emacs uses lists for its representation of keymaps. Emacsy
-;; instead uses a class that stores entries in a hash table.  Another
-;; difference for Emacsy is that it does not convert @verb{|S-C-a|} to a
-;; different representation like @verb{|[33554433]|}; it leaves it as a
-;; string that is expected to be turned into a canonical representation
-;; ``C-A''.
-;;
-;; Here is an example of the keymap representation in Emacs.
-;;
-;; @verbatim
-;; > (let ((k (make-sparse-keymap)))
-;;     (define-key k "a"         'self-insert-command)
-;;     (define-key k "<mouse-1>" 'mouse-drag-region)
-;;     (define-key k "C-x C-f"   'find-file-at-point)
-;;     k)
+;;The keymap stores the mapping between key strokes---or events---and
+;;commands.  Emacs uses lists for its representation of keymaps. Emacsy
+;;instead uses a class that stores entries in a hash table.  Another
+;;difference for Emacsy is that it does not convert @code{S-C-a} to a
+;;different representation like @code{[33554433]}; it leaves it as a
+;;string that is expected to be turned into a canonical representation
+;;``C-A''.
+
+;;Here is an example of the keymap representation in Emacs.
+
+;;@verbatim
+;;  (let ((k (make-sparse-keymap)))
+;;    (define-key k "a"         'self-insert-command)
+;;    (define-key k "<mouse-1>" 'mouse-drag-region)
+;;    (define-key k "C-x C-f"   'find-file-at-point)
+;;    k)
 ;;
 ;; (keymap
 ;;  (24 keymap
 ;;      (6 . find-file-at-point))
 ;;  (mouse-1 . mouse-drag-region)
 ;;  (97 . self-insert-command))
-;; @end verbatim
-;;
-;; When I initially implemented Emacsy, I replicated Emacs' keymap
-;; representation, but I realized it wasn't necessary.  And it seems
-;; preferrable to make the representation more transparent to casual
-;; inspection.  Also, Emacsy isn't directly responsible for the
-;; conversion of keyboard events into [[key-event]]s---that's a lower
-;; level detail that the embedding application must handle.  Here is the
-;; same keymap as above but in Emacsy.
-;;
-;; @verbatim
-;; > (let ((k (make-keymap)))
-;;     (define-key k "a"       'self-insert-command)
-;;     (define-key k "mouse-1" 'mouse-drag-region)
-;;     (define-key k "C-x C-f" 'find-file-at-point)
-;;     k)
+;;@end verbatim
+
+;;When I initially implemented Emacsy, I replicated Emacs' keymap
+;;representation, but I realized it wasn't necessary.  And it seems
+;;preferrable to make the representation more transparent to casual
+;;inspection.  Also, Emacsy isn't directly responsible for the
+;;conversion of keyboard events into [[key-event]]s---that's a lower
+;;level detail that the embedding application must handle.  Here is the
+;;same keymap as above but in Emacsy.
+
+;;@verbatim
+;;  (let ((k (make-keymap)))
+;;    (define-key k "a"       'self-insert-command)
+;;    (define-key k "mouse-1" 'mouse-drag-region)
+;;    (define-key k "C-x C-f" 'find-file-at-point)
+;;    k)
 ;;
 ;; #<keymap
-;;   a self-insert-command
-;;   C-x #<keymap
-;;         C-f find-file-at-point>
-;;   mouse-1 mouse-drag-region>
-;; @end verbatim
-;;
-;; There are a few differences in how the keymap is produced, and the
-;; representation looks slightly different too.  For one thing it's not a
-;; list.
-;;
-;; @c \todo[inline]{Justify decisions that deviate from Emacs' design.}
-;;
-;; Our keymap class has a hashtable of entries and possibly a parent
-;; keymap.
+;;  a self-insert-command
+;;  C-x #<keymap
+;;        C-f find-file-at-point>
+;;  mouse-1 mouse-drag-region>
+;;@end verbatim
+
+;;There are a few differences in how the keymap is produced, and the
+;;representation looks slightly different too.  For one thing it's not a
+;;list.
+
+;;@c \todo[inline]{Justify decisions that deviate from Emacs' design.}
+
+;;Our keymap class has a hashtable of entries and possibly a parent
+;;keymap.
 
 ;;; Code:
 
@@ -92,12 +91,10 @@
             make-keymap
             lookup-key-entry?))
 
-;;.
 (define-class <keymap> ()
   (entries #:getter entries #:init-thunk (lambda () (make-hash-table)))
   (parent #:accessor parent #:init-keyword #:parent #:init-value #f))
 
-;;.
 (define* (lookup-key keymap keys #:optional (follow-parent? #t))
   (define* (lookup-key* keymap keys #:optional (follow-parent? #t))
     (if (null? keys)
@@ -130,7 +127,6 @@
       (1+ x)
       x))
 
-;;.
 (define* (lookup-key? keymap keyspec #:optional (keymap-ok? #f))
    (let* ((keys (if (string? keyspec)
                     (kbd keyspec)
@@ -144,7 +140,7 @@
               (not (number? result))))))
 
 (define (make-trampoline module name)
-  "Creates a trampoline out of a symbol in a given module, e.g. (lambda () (name))"
+  "Create a trampoline out of a symbol in a given module, e.g. (lambda () (name))"
   (let ((var (module-variable module name)))
     (unless var
       (scm-error 'no-such-variable "make-trampoline" "Can't make a trampoline for variable named '~a that does not exist in module ~a." (list name module) #f))
@@ -153,7 +149,6 @@
                                (string->symbol (format #f "~a-trampoline" name)))
       proc)))
 
-;;.
 (define (define-key keymap key-list-or-string symbol-or-procedure-or-keymap)
   (let* ((keys (if (string? key-list-or-string)
                    (kbd key-list-or-string)
@@ -185,19 +180,15 @@
 ;;; [[keymapp]] ('p' for predicate).  I am adopting Scheme's question mark
 ;;; for predicates which seems more natural.
 
-;;.
 (define (keymap? obj)
   (is-a? obj <keymap>))
 
-;;.
 (define* (make-keymap #:optional (parent #f))
   (make <keymap> #:parent parent))
 
-;;.
 (define-method (write (obj <keymap>) port)
   (write-keymap obj port))
 
-;;.
 (define* (write-keymap obj port #:optional (keymap-print-prefix 0))
   (display  "#<keymap " port)
   (hash-for-each (lambda (key value)
@@ -215,6 +206,5 @@
       (write-keymap (parent obj) port (+ 2 keymap-print-prefix)))
   (display ">" port))
 
-;;.
 (define (lookup-key-entry? result)
   (and (not (boolean? result)) (not (number? result))))

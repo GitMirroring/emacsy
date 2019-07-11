@@ -69,6 +69,10 @@ AM_CONDITIONAL([HELLO_EMACSY], [test x$HAVE_FREEGLUT$HAVE_GL$HAVE_GLU = xyesyesy
 PKG_CHECK_MODULES([WEBKIT], [webkit2gtk-4.0], [HAVE_WEBKIT=yes])
 AM_CONDITIONAL([EMACSY_WEBKIT_GTK], [test x$HAVE_WEBKIT = xyes])
 
+# for generating api docs
+AC_CHECK_PROG([HAVE_FLEX], [flex], [yes], [no])
+AM_CONDITIONAL([HAVE_FLEX], [test x$HAVE_FLEX = xyes])
+
 AC_CONFIG_FILES([Makefile])
 AC_CONFIG_FILES([emacsy/emacsy.pc])
 AC_CONFIG_FILES([pre-inst-env:build-aux/pre-inst-env.in],

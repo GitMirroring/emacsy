@@ -19,22 +19,21 @@
 
 ;;; Commentary:
 
-;; @node Event
-;; @section Event
+;;@section emacsy event
 
-;; One of the idioms we want to capture from Emacs is this.
+;;One of the idioms we want to capture from Emacs is this.
 ;;
-;; @verbatim
-;;   (define-key global-map "M-f" 'some-command)
-;; @end verbatim
+;;@verbatim
+;;  (define-key global-map "M-f" 'some-command)
+;;@end verbatim
 ;;
-;; They [[keymap]] and [[command]] module will deal with most of the
-;; above, except for the [[kbd]] procedure.  That's something events will
-;; be concerned with.  One may define a converter for a [[kbd-entry]] to
-;; an event of the proper type.  Note that a [[kbd-string]] is broken
-;; into multiple [[kbd-entries]] on whitespace boundaries, e.g., ``C-x
-;; C-f'' is a [[kbd-string]] that when parsed becomes two [[kbd-entries]]
-;; ``C-x'' and ``C-f''.
+;;They [[keymap]] and [[command]] module will deal with most of the
+;;above, except for the [[kbd]] procedure.  That's something events will
+;;be concerned with.  One may define a converter for a [[kbd-entry]] to
+;;an event of the proper type.  Note that a [[kbd-string]] is broken
+;;into multiple [[kbd-entries]] on whitespace boundaries, e.g., ``C-x
+;;C-f'' is a [[kbd-string]] that when parsed becomes two [[kbd-entries]]
+;;``C-x'' and ``C-f''.
 
 ;;; Code:
 
@@ -44,13 +43,40 @@
   #:use-module (ice-9 optargs)
   #:use-module (ice-9 match)
   #:use-module (oop goops)
-  #:use-module (emacsy util))
+  #:use-module (emacsy util)
+  #:export (define-kbd-converter
+             <event>
+             discrete-event?
+             time
+             <modifier-key-event>
+             modifier-keys
+             <key-event>
+             command-char
+             <mouse-event>
+             position
+             button
+             state
+             <mouse-drag-event>
+             strip-off-modifier-keys
+             modifier-char->symbol
+             register-kbd-converter
+             kbd
+             kbd->events
+             canonize-event!
+             event->kbd
+             modifier-symbol->char
+             event?
+             key-event?
+             mouse-event?
+             up-mouse-event?
+             down-mouse-event?
+             drag-mouse-event?
+             click-mouse-event?
+             motion-mouse-event?
+             canonize-event!
+             <dummy-event>))
 
-;; @defmac define-kbd-converter name arg @dots{}
-;; A convenience macro to work with a given buffer.
-;; @end defmac
-
-(define-syntax-public define-kbd-converter
+(define-syntax define-kbd-converter
   (syntax-rules ()
     ((define-kbd-converter (name args ...) expr ...)
      (begin (define* (name args ...)
@@ -60,40 +86,37 @@
      (begin (define* name value)
             (register-kbd-converter 'name name)))))
 
-;; Basic event class.
-(define-class-public <event> ()
+(define-class-with-doc <event> ()
+  "Basic event class."
   (time #:getter time #:init-thunk (lambda () (emacsy-time)))
   (discrete-event? #:getter discrete-event? #:init-keyword #:discrete-event? #:init-value #t))
-(export time discrete-event?)
 
-;; Event to capture key strokes, including the modifier keys.
-(define-class-public <modifier-key-event> (<event>)
+(define-class-with-doc <modifier-key-event> (<event>)
+  "Event for capturing modifier keys."
   (modifier-keys #:getter modifier-keys
                  #:init-keyword #:modifier-keys
                  #:init-value '()))
 
-;; Event to capture key strokes, including the modifier keys.
-(define-class-public <key-event> (<modifier-key-event>)
+(define-class-with-doc <key-event> (<modifier-key-event>)
+  "Event for capturing key strokes, including the modifier keys."
   (command-char #:getter command-char
                 #:init-keyword #:command-char))
-(export modifier-keys command-char)
 
-;; Event to capture mouse events.
-(define-class-public <mouse-event> (<event>)
+(define-class-with-doc <mouse-event> (<event>)
+  "Event for capturing mouse events."
   (modifier-keys #:getter modifier-keys #:init-keyword #:modifier-keys #:init-value '())
   (position #:getter position #:init-keyword #:position)
   (button #:getter button #:init-keyword #:button)
   (state #:getter state #:init-keyword #:state))
-(export modifier-keys position button state)
 
-;; Event to capture mouse drag events.
-(define-class-public <drag-mouse-event> (<mouse-event>)
+(define-class-with-doc <drag-mouse-event> (<mouse-event>)
+  "Event for capturing mouse drag events."
   (rect #:getter rect #:init-keyword #:rect))
 
 ;; A dummy event, useful to record when used ;;; temporal macros.
 ;;
 ;; @c This should probably be placed in the [[kbd-macro]] module.
-(define-class-public <dummy-event> (<event>))
+(define-class <dummy-event> (<event>))
 
 ;; Now we have the function [[kbd-entry->key-event]].  [[kbd]] needs to
 ;; know about this and any other converter function.  So let's register it.
@@ -125,7 +148,7 @@
                (filter (lambda (x) (not (char=? x #\-))) (string->list str)))
           '()))
 
-(define-public (strip-off-modifier-keys kbd-entry)
+(define (strip-off-modifier-keys kbd-entry)
   "Parse the kbd-entry and strip off the modifier-keys and return the kbd-entry
 and a list of modifier keys."
   (let ((regex "^(([ACHMsS]-)*)(.*)$"))
@@ -136,7 +159,7 @@ and a list of modifier keys."
           (list '() kbd-entry)))))
 
 ;; For the modifier keys, we are going to emulate Emacs to a fault.
-(define-public (modifier-char->symbol char)
+(define (modifier-char->symbol char)
   (case char
     ((#\A) 'alt)
     ((#\C) 'control)
@@ -159,8 +182,7 @@ and a list of modifier keys."
                    ("SPC" #\space)
                    (else (warn (format #f "Invalid command character: ~a" str)) ))))
 
-;;.
-(define-public (register-kbd-converter function-name function)
+(define (register-kbd-converter function-name function)
   (set! kbd-converter-functions
         (assq-set! kbd-converter-functions function-name function)))
 
@@ -169,7 +191,7 @@ and a list of modifier keys."
 ;;; conversion while in its string form, it seems reasonable to convert
 ;;; the [[kbd-entry]] into an event, then make the event canonical, then
 ;;; convert back into a string.  [[kbd]] will look like this:
-(define*-public (kbd key-string #:optional (canonical? #t))
+(define* (kbd key-string #:optional (canonical? #t))
   (if canonical?
       (map event->kbd (map canonize-event! (kbd->events key-string)))
       (map event->kbd (kbd->events key-string))))
@@ -179,13 +201,11 @@ and a list of modifier keys."
                  (alist-values kbd-converter-functions))
         (throw 'invalid-kbd-entry kbd-entry)))
 
-;;.
-(define-public (kbd->events kbd-string)
+(define (kbd->events kbd-string)
   (let ((kbd-entries (string-tokenize kbd-string)))
         (map kbd-entry->event kbd-entries)))
 
-;;.
-(define-method-public (canonize-event! (event <key-event>))
+(define-method (canonize-event! (event <key-event>))
   ;;; <event:Deal with shift key.>=
   (if (memq 'shift (modifier-keys event))
       (if (char-set-contains? char-set:requires-shift-key (command-char event))
@@ -206,13 +226,12 @@ and a list of modifier keys."
   event)
 
 ;; Now we convert the [[<key-event>]] back to a [[kbd-entry]].
-(define-method-public (event->kbd (event <key-event>))
+(define-method (event->kbd (event <key-event>))
   (let ((mods (next-method))
         (cmd-char (command-char->string (command-char event))))
     (format #f "~a~a" mods cmd-char)))
 
-;;.
-(define-method-public (event->kbd (event <modifier-key-event>))
+(define-method (event->kbd (event <modifier-key-event>))
   (let ((mods (map string (map modifier-symbol->char (modifier-keys event)))))
     (string-join `(,@mods "") "-")))
 
@@ -220,7 +239,7 @@ and a list of modifier keys."
 ;; [[define-generic-public]] that exports the symbol to the current
 ;; module.  This mimics the functionality of [[define-public]].  In
 ;; general, any *-public macro will export the symbol or syntax to the
-(define-public (modifier-symbol->char sym)
+(define (modifier-symbol->char sym)
     (case sym
       ((alt) #\A)
       ((control) #\C)
@@ -239,20 +258,17 @@ and a list of modifier keys."
       ((#\space) "SPC")
       (else (string c))))
 
-;; Display the @var{<key-event>} in a nice way.
 (define-method (write (obj <key-event>) port)
   (display "#<key-event " port)
   (display (event->kbd obj) port)
   (display ">" port))
 
-;;; A few procedures to determine whether what kind of objects is nice.
-(define-public (event? obj)
+(define (event? obj)
   (is-a? obj <event>))
 
-(define-public (key-event? obj)
+(define (key-event? obj)
   (is-a? obj <key-event>))
 
-;;; <event:procedure>=
 (define-method (canonize-event! (event <mouse-event>))
   (let ((mod-keys (modifier-keys event)))
     ;; Put them in alphabetical order: ACHMsS.
@@ -263,7 +279,7 @@ and a list of modifier keys."
 
 ;; The @var{kbd-entry} for mouse events is similar to key events.  The
 ;; regular expression is
-;; @verb{@^(([ACHMsS]-)*)((up-|down-|drag-)?mouse-([123]))\$@}.
+;; @code{^(([ACHMsS]-)*)((up-|down-|drag-)?mouse-([123]))\$}.
 (define-kbd-converter (kbd-entry->mouse-event kbd-entry)
   (let* ((regex "^(([ACHMsS]-)*)((up-|down-|drag-)?mouse-([123]))$")
          (match (string-match regex kbd-entry)))
@@ -299,34 +315,27 @@ and a list of modifier keys."
      `(,@mods ,@state-list "mouse" ,(number->string (button event)))
      "-")))
 
-;;; Finally, let's add some interrogative procedures that mirror Emacs'.
-(define*-public (mouse-event? obj #:optional (of-state #f))
+(define* (mouse-event? obj #:optional (of-state #f))
   (and (is-a? obj <mouse-event>)
        (if of-state
            (eq? of-state (state obj))
            #t)))
 
-;;.
-(define-public (up-mouse-event? e)
+(define (up-mouse-event? e)
   (mouse-event? e 'up))
 
-;;.
-(define-public (down-mouse-event? e)
+(define (down-mouse-event? e)
   (mouse-event? e 'down))
 
-;;.
-(define-public (drag-mouse-event? e)
+(define (drag-mouse-event? e)
   (mouse-event? e 'drag))
 
-;;.
-(define-public (click-mouse-event? e)
+(define (click-mouse-event? e)
   (mouse-event? e 'click))
 
-;;.
-(define-public (motion-mouse-event? e)
+(define (motion-mouse-event? e)
   (mouse-event? e 'motion))
 
-;;; <event:procedure>=
 (define-method (canonize-event! (event <event>))
   event)
 

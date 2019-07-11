@@ -37,19 +37,18 @@
 
 ;;; Commentary:
 
-;; @node Emacsy Facade
-;; @section Emacsy Facade
+;;@section emacsy emacsy
 
-;; So that users of our library don't have to import all of our nicely
-;; partitioned modules individually, we'll expose a facade module that
-;; re-exports all of the public interfaces for each module.  Just use
-;; @example
-;;   (use-modules (emacsy emacsy))
-;; @end example
-;; or
-;; @example
-;;   #:use-module (emacsy emacsy)
-;; @end example
+;;So that users of our library don't have to import all of our nicely
+;;partitioned modules individually, we'll expose a facade module that
+;;re-exports all of the public interfaces for each module.  Just use
+;;@example
+;;  (use-modules (emacsy emacsy))
+;;@end example
+;;or
+;;@example
+;;  #:use-module (emacsy emacsy)
+;;@end example
 
 ;;; Code:
 

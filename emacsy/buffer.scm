@@ -35,7 +35,7 @@
             buffer-previous!
             buffer-next!
             other-buffer!
-            with-buffer
+            with-current-buffer
             save-excursion
             <buffer>
             buffer-stack
@@ -59,42 +59,39 @@
 
 ;;; Commentary:
 
-;; @node Buffer
-;; @section Buffer
+;;@section emacsy buffer
 
-;; @quotation
-;; And when you gaze long into an abyss the abyss also gazes into you.
-;; @author Beyond Good and Evil, Friedrich Nietzsche
-;; @end quotation
+;;@quotation
+;;And when you gaze long into an abyss the abyss also gazes into you.
+;;@author Beyond Good and Evil, Friedrich Nietzsche
+;;@end quotation
 
-;; A buffer in Emacs represents text, including its mode, local
-;; variables, etc.  A Emacsy buffer is not necessarily text.  It can be
-;; extended to hold whatever the host application is interested in.
-;; Emacs' concepts of buffer, window, and mode are directly analogous to
-;; the model, view, and controller respectively---the MVC pattern.
+;;A buffer in Emacs represents text, including its mode, local
+;;variables, etc.  A Emacsy buffer is not necessarily text.  It can be
+;;extended to hold whatever the host application is interested in.
+;;Emacs' concepts of buffer, window, and mode are directly analogous to
+;;the model, view, and controller respectively---the MVC pattern.
 
 ;;; Code:
 
-;; @defmac with-buffer @dots{}
-;; A convenience macro to work with a given buffer.
-;; @end defmac
-;;.
-(define-syntax with-buffer
+(define-syntax with-current-buffer
   (syntax-rules ()
-    ((with-buffer buffer e ...)
+    "Execute the forms in @var{body} with @var{buffer-or-name} temporarily current.
+@var{buffer-or-name} must be a buffer or the name of an existing buffer.
+The value returned is the value of the last form in @var{body}.  See
+also `with-temp-buffer'."
+    ((with-current-buffer buffer-or-name body ...)
      (let ((old-buffer (current-buffer))
            (result *unspecified*))
        (in-out-guard
-        (lambda () (set-buffer! buffer))
-        (lambda () e ...)
+        (lambda () (set-buffer! buffer-or-name))
+        (lambda () body ...)
         (lambda () (set-buffer! old-buffer)))))))
 
-;; @defmac save-excursion @dots{}
-;; A convenience macro to do some work
-;; @end defmac
-;;.
 (define-syntax save-excursion
   (syntax-rules ()
+"Save point, and current buffer; execute @var{body}; restore those things.
+"
     ((save-excursion body ...)
      (let ((old-buffer (current-buffer))
            (old-point (point)))
@@ -105,7 +102,6 @@
           (set-buffer! old-buffer)
           (goto-char old-point)))))))
 
-;;.
 (define-class <buffer> ()
   (name #:init-keyword #:name)
   (file-name #:accessor buffer-file-name #:init-form #f #:init-keyword #:buffer-file-name)
@@ -119,22 +115,17 @@
   (buffer-modes #:accessor buffer-modes #:init-form '() #:init-keyword #:buffer-modes))
 (export local-keymap local-variables buffer-file-name buffer-enter-hook buffer-exit-hook buffer-kill-hook before-buffer-change-hook after-buffer-change-hook after-change-hook before-change-hook buffer-modified-tick buffer-modes)
 
-;;.
 (define-variable before-buffer-change-hook (make-hook 1) "This hook is called prior to the buffer being changed with one argument, the buffer.")
 
-;;.
 (define-variable after-buffer-change-hook (make-hook 1) "This hook is called after to the buffer has changed with one argument, the buffer.")
 
 ;;; The buffer module also keeps track of the live buffers and the current
 ;;; one.
 
-;;.
 (define buffer-stack (make <mru-stack>))
 
-;;.
 (define last-buffer #f)
 
-;;.
 (define aux-buffer #f)
 
 ;; Buffer's have a name, and there is always a current buffer or it's
@@ -144,57 +135,45 @@
 (define-method (buffer-name)
   (buffer-name (current-buffer)))
 
-;;.
 (define-method (buffer-name (buffer <buffer>))
   (slot-ref buffer 'name))
 
-;;.
 (define-method (set-buffer-name! name)
   (set-buffer-name! name (current-buffer)))
 
-;;.
 (define-method (set-buffer-name! name (buffer <buffer>))
   (slot-set! buffer 'name name))
 
-;;.
 (define-method (buffer-modified?)
   (buffer-modified? (current-buffer)))
 
-;;.
 (define-method (buffer-modified-tick)
   (buffer-modified-tick (current-buffer)))
 
-;;.
 (define-method (write (obj <buffer>) port)
   (write (string-concatenate (list "#<buffer '" (buffer-name obj) "'>")) port))
 
 ;; @c @node
 ;; @subsection Emacs Compatibility
 
-;;.
 (define (current-local-map)
   (local-keymap (current-buffer)))
 
-;;.
 (define (use-local-map keymap)
   (set! (local-keymap (current-buffer)) keymap))
 
-;;.
 (define (buffer-list)
   (mru-list buffer-stack))
 
-;;.
 (define (current-buffer)
   ;; Perhaps instead of returning #f for no buffer there should be an
   ;; immutable void-buffer class.
   (or aux-buffer
       (mru-ref buffer-stack)))
 
-;;.
 (define (add-buffer! buffer)
   (mru-add! buffer-stack buffer))
 
-;;.
 (define (remove-buffer! buffer)
   (mru-remove! buffer-stack buffer))
 
@@ -204,16 +183,15 @@
 (define* (buffer-next! #:optional (incr 1))
   (buffer-previous! (- incr)))
 
-;;.
 (define-interactive (next-buffer #:optional (incr 1))
+  "Switch to next-buffer from buffer stack"
   (buffer-next! incr)
   (switch-to-buffer (mru-ref buffer-stack)))
 
-;;.
 (define-interactive (prev-buffer #:optional (incr 1))
+  "Switch to previous buffer from buffer stack"
   (next-buffer (- incr)))
 
-;;.
 (define (set-buffer! buffer)
   ;;(emacsy-log-debug "set-buffer! to ~a" buffer)
   (if (mru-set! buffer-stack buffer)
@@ -221,11 +199,9 @@
       (set! aux-buffer buffer)))
 
 ;; This is scary, we will override it when we have <text-buffer>.
-;;.
 (define-interactive (kill-buffer #:optional (buffer (current-buffer)))
   (remove-buffer! buffer))
 
-;;.
 (define* (other-buffer! #:optional (incr 1))
   (buffer-previous! incr)
   (when (mru-contains? buffer-stack (current-buffer))
@@ -256,10 +232,8 @@
   (run-hook (buffer-enter-hook (current-buffer)))
   (current-buffer))
 
-;;.
 (define switch-to-buffer primitive-switch-to-buffer)
 
-;;.
 (define (local-var-ref symbol)
   (let ((result (assq symbol (local-variables (current-buffer)))))
     (if (pair? result)
@@ -270,18 +244,14 @@
 ;; If buffers were in their own modules I could dynamically add variables
 ;; to their namespace.  Interesting idea.
 
-;;.
 (define (local-var-set! symbol value)
   (slot-set! (current-buffer)
              'locals
              (assq-set! (local-variables (current-buffer)) symbol value)))
 
-;;.
 (define local-var
                (make-procedure-with-setter local-var-ref local-var-set!))
 
-;;.
-;; method
 (define-method (emacsy-mode-line)
   (emacsy-mode-line (current-buffer)))
 

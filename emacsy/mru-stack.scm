@@ -19,11 +19,10 @@
 
 ;;; Commentary:
 
-;; @node Mru-stack
-;; @subsection Mru-stack
+;;@section emacsy mru-stack
 
-;; The buffers are kept in a most recently used stack that has the
-;; following operators: add!, remove!, contains?, recall!, and list.
+;;The buffers are kept in a most recently used stack that has the
+;;following operators: add!, remove!, contains?, recall!, and list.
 
 ;;; Code:
 
@@ -43,7 +42,6 @@
             mru-prev!
             mru-list))
 
-;;.
 (define-class <mru-stack> ()
   (queue #:accessor q #:init-thunk (lambda () (make-q)))
   (index #:accessor index #:init-value 0))
@@ -52,25 +50,21 @@
 ;  (write (string-concatenate (list "#<mru-stack '" (buffer-name obj) "'>")) port)
   (format port "<mru-stack ~a>" (mru-list obj)))
 
-;;.
 (define-method (mru-add! (s <mru-stack>) x)
   (q-push! (q s) x))
 
-;;.
 (define-method (mru-remove! (s <mru-stack>) x)
   (let ((orig-x (mru-ref s)))
     (q-remove! (q s) x)
     (if (not (eq? orig-x x))
         (mru-set! s orig-x))))
 
-;;.
 (define-method (mru-recall! (s <mru-stack>) x)
   (q-remove! (q s) x)
   (q-push! (q s) x)
   (set! (index s) 0)
   (mru-list s))
 
-;;.
 (define-method (mru-set! (s <mru-stack>) x)
   ;; Should this add the buffer if it's not already there? No.
   (if (mru-empty? s)
@@ -82,20 +76,16 @@
             (begin (mru-next! s)
                    #f)))))
 
-;;.
 (define-method (mru-ref (s <mru-stack>))
   (and (not (mru-empty? s))
        (list-ref (mru-list s) (index s))))
 
-;;.
 (define-method (mru-list (s <mru-stack>))
   (car (q s)))
 
-;;.
 (define-method (mru-empty? (s <mru-stack>))
   (q-empty? (q s)))
 
-;;.
 (define-method (mru-contains? (s <mru-stack>) x)
   (memq x (mru-list s)))
 
@@ -108,14 +98,11 @@
                  (length (mru-list s))))
    (mru-ref s)))
 
-;;.
 (define-method (mru-prev! (s <mru-stack>) count)
   (mru-next! s (- count)))
 
-;;.
 (define-method (mru-prev! (s <mru-stack>))
   (mru-prev! s 1))
 
-;;.
 (define-method (mru-next! (s <mru-stack>))
   (mru-next! s 1))
