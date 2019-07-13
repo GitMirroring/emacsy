@@ -123,7 +123,8 @@ of the interfaces it includes (up to a given depth)."
        (let ((v (module-variable (current-module) 'name)))
          (emacsy-kind-set! v 'variable)
          (object-documentation-set! v documentation)
-         (set-object-property! v 'source-properties (current-source-location)))))
+         (set-object-property! v 'source-properties (current-source-location)))
+       (export name)))
 
     ((define-variable name value)
      (define-variable name value ""))))

@@ -80,7 +80,8 @@
             emacsy-tick
             emacsy-initialize
             fundamental-map
-            fundamental-mode ; RENAME-ME
+            mode:fundamental
+            fundamental-mode
             make-text-buffer
             scratch))
 
@@ -493,19 +494,26 @@
        ("DEL" delete-backward-char)
        ("RET" ,(lambda _ (insert #\newline)))
        ("C-k" kill-line)
+       ("M-w" kill-ring-save)
        ("C-M-w" append-next-kill)))
     keymap))
 
-(define fundamental-mode (make <mode> #:mode-name "fundamental" #:mode-map fundamental-map))
+(define-variable mode:fundamental (make <mode> #:mode-name "fundamental" #:mode-map fundamental-map)
+  "Major mode not specialized for anything in particular.
+Other major modes are defined by comparison with this one.")
+(define-interactive (fundamental-mode)
+  "Enable mode:help in current buffer."
+  (set! (buffer-modes (current-buffer)) `(,mode:fundamental)))
 
 (define* (make-text-buffer #:optional (name "*scratch*"))
-  (let ((buffer (make <text-buffer> #:name name #:buffer-modes `(,fundamental-mode) #:keymap global-map)))
+  (let ((buffer (make <text-buffer> #:name name #:buffer-modes `(,mode:fundamental) #:keymap global-map)))
     (add-buffer! buffer)
     buffer))
 
 (define-variable scratch (make-text-buffer "*scratch*") "The *scratch* buffer.")
-(buffer:insert-string scratch
-                      ";; This buffer is for text that is not saved, and for Scheme evaluation.
+(buffer:insert-string
+ scratch
+ ";; This buffer is for text that is not saved, and for Scheme evaluation.
 ;; To create a file, visit it with C-x C-f and enter text in its buffer.
 ")
 

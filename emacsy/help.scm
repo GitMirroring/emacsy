@@ -52,7 +52,8 @@ Also return the documentation as a string."
               #:to-string symbol->string)))
   "Display the full documentation of procedure @var{command} (a symbol).
 When called from scheme, @var{command} may also be a procedure object."
-  (let ((doc (procedure-documentation (module-ref (current-module) command))))
+  (let ((doc (procedure-documentation (if (procedure? command) command
+                                          (module-ref (current-module) command)))))
     (message "~a" doc)
     doc))
 

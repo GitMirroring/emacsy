@@ -61,6 +61,7 @@
             completing-read
             apropos-module
             command-completion-function
+            absolute-file-name
             expand-file-name
             contract-file-name
             canonize-file-name
@@ -132,7 +133,7 @@
 ;; When we show the minibuffer, we'll show the prompt, the contents (user
 ;; editable), and the minibuffer-message if applicable.
 
-(define-method (buffer:buffer-string (buffer <minibuffer>))
+(define-method (buffer:string (buffer <minibuffer>))
   (string-concatenate (list
                        (minibuffer-prompt buffer)
                        (minibuffer-contents buffer)
@@ -368,6 +369,11 @@ available. Otherwise returns default-ticks."
           (let ((retval (car completions)))
             (begin (set! completions (cdr completions))
                    retval))))))
+
+(define (absolute-file-name file-name)
+  (cond ((string-prefix? "~" file-name) file-name)
+        ((string-prefix? "/" file-name) file-name)
+        (else (string-append default-directory file-name))))
 
 (define (expand-file-name file-name)
   (let ((home (getenv "HOME")))

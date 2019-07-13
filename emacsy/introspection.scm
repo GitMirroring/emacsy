@@ -63,6 +63,7 @@
             module-file-name
             module-location
             module-name?
+            object-location
             object-name
             object-type
             program-location
@@ -161,6 +162,9 @@
     (fold (lambda (m all) (append (all-child-modules m all) all))
           (list mod)
           cs)))
+
+(define (object-location o)
+  ((compose symbol-location object-name) o))
 
 (define (symbol-location sym)
   (cond ((symbol-module sym) => module-location)
