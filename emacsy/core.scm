@@ -126,14 +126,12 @@
   `(,(current-local-map) ,@(map mode-map (buffer-modes (current-buffer))) ,global-map))
 
 (set! default-klecl-maps current-active-maps)
-(define (universal-argument-ref)
-  (if (q-empty? universal-argument-queue)
-      1
+(define* (universal-argument-ref #:optional default)
+  (if (q-empty? universal-argument-queue) default
       (q-front universal-argument-queue)))
 
-(define (universal-argument-pop!)
-  (if (q-empty? universal-argument-queue)
-      1
+(define* (universal-argument-pop! #:optional default)
+  (if (q-empty? universal-argument-queue) default
       (q-pop! universal-argument-queue)))
 
 (define (universal-argument-push! arg)
