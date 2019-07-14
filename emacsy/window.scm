@@ -46,7 +46,15 @@
             current-window
             selected-window
             window-configuration-change-hook
-            window-clone))
+            window-clone
+            next-window
+            line-pixel-height
+            window-height
+            window:line-pixel-height
+            window:window-height
+            window:scroll-up
+            window:scroll-down
+            window:recenter))
 
 ;; The window class contains a renderable window that is associated with
 ;; a buffer.
@@ -258,13 +266,99 @@
     (switch-to-buffer (window-buffer current-window))
     (run-hook window-configuration-change-hook current-window)))
 
-(define recenter-last-op #f)
-;; Cycling order for recenter-top-bottom.
+(define* (next-window #:optional (window (selected-window)))
+  "Return live window after WINDOW in the cyclic ordering of windows.
+WINDOW must be a live window and defaults to the selected one."
+  (let* ((lst (window-list root-window))
+         (index (member-ref window lst)))
+    (list-ref lst (modulo (1+ index) (length lst)))))
 
+(define-method (window:line-pixel-height (o <window>))
+  (window:line-pixel-height (user-data o)))
+
+(define-method (window:line-pixel-height (o <boolean>))
+  #f)
+
+(define (line-pixel-height)
+  "Return height in pixels of text line in the selected window.
+
+Value is the height in pixels of the line at point."
+  (window:line-pixel-height (selected-window)))
+
+(define-method (window:window-height (o <window>))
+  (window:window-height (user-data o)))
+
+(define-method (window:window-height (o <boolean>))
+  #f)
+
+(define* (window-height #:optional (window (selected-window)))
+  (window:window-height window))
+
+(define-method (window:scroll-up (o <window>) n)
+  (window:scroll-up (user-data o) n))
+
+(define-method (window:scroll-up (o <boolean>))
+  #f)
+
+(define-interactive (scroll-up #:optional (n (universal-argument-pop!)))
+  "Scroll text of selected window upward N lines.
+If N is omitted or #F, scroll upward by a near full screen."
+  (let* ((window (selected-window))
+         (n (or n (window-height window))))
+    (window:scroll-up window n)
+    (backward-line n)))
+
+(define-interactive (scroll-other-window #:optional (n (universal-argument-pop!)))
+  "Scroll next window upward N lines; or near full screen if no N."
+  (let* ((window (next-window))
+         (n (or n (window-height window))))
+    (window:scroll-up window n)))
+
+(define-method (window:scroll-down (o <window>) n)
+  (window:scroll-down (user-data o) n))
+
+(define-method (window:scroll-down (o <boolean>))
+  #f)
+
+(define-interactive (scroll-down #:optional (n (universal-argument-pop!)))
+  "Scroll text of selected window down N lines.
+If N is omitted or #F, scroll down by a near full screen."
+  (let* ((window (selected-window))
+         (n (or n (window-height window))))
+    (window:scroll-down window n)
+    (forward-line n)))
+
+(define-interactive (scroll-other-window-down #:optional (n (universal-argument-pop!)))
+  "Scroll the ‘other window’ down."
+  (let* ((window (next-window))
+         (n (or n (window-height window))))
+    (window:scroll-down window n)))
+
+(define recenter-last-op #f)
 (define-variable recenter-positions '(middle top bottom)
   "Cycling order for recenter-top-bottom.")
 
+(define-method (window:recenter (o <window>) position)
+  (window:recenter (user-data o) position))
+
+(define-method (window:recenter (o <boolean>) position)
+  #f)
+
+(define-interactive (recenter #:optional arg)
+  "Center point in selected window and maybe redisplay frame.
+With a numeric prefix argument ARG, recenter putting point on screen line ARG
+relative to the selected window.  If ARG is negative, it counts up from the
+bottom of the window.  (ARG should be less than the height of the window.)"
+  (window:recenter (selected-window) arg))
+
 (define-interactive (recenter-top-bottom #:optional arg)
+  "Move current buffer line to the specified window line.
+With no prefix argument, successive calls place point according
+to the cycling order defined by ‘recenter-positions’.
+
+A prefix argument is handled like ‘recenter’:
+ With numeric prefix ARG, move current line to window-line ARG.
+ With plain ‘C-u’, move current line to window center."
   (cond (arg => recenter)
         (else
          (set! recenter-last-op
@@ -272,10 +366,7 @@
                    (car (or (cdr (memq recenter-last-op
                                        (append recenter-positions recenter-positions)))))
                    (car recenter-positions)))
-         (buffer:recenter (current-buffer) recenter-last-op))))
-
-(define-method (buffer:recenter (buffer <buffer>) position)
-  (message "buffer:recenter not implemented" buffer))
+         (recenter recenter-last-op))))
 
 (define-key global-map "C-x 0" 'delete-window)
 (define-key global-map "C-x 1" 'delete-other-windows)
@@ -283,4 +374,8 @@
 (define-key global-map "C-x 3" 'split-window-right)
 
 (define-key global-map "C-x o" 'other-window)
+(define-key global-map "C-v" 'scroll-up)
+(define-key global-map "M-v" 'scroll-down)
 (define-key global-map "C-l" 'recenter-top-bottom)
+(define-key global-map "C-M-v" 'scroll-other-window)
+(define-key global-map "C-M-S-v" 'scroll-other-window-down)
