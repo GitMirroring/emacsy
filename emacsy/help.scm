@@ -39,7 +39,7 @@
               #:to-string symbol->string)))
   "Display the full documentation of @var{variable} (a symbol).
 Also return the documentation as a string."
-  (let ((doc (variable-documentation variable)))
+  (let ((doc (documentation variable)))
     (message "~a" doc)
     doc))
 
