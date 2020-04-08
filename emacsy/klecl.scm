@@ -339,8 +339,6 @@
               (undefined-command key-sequence events))))))))
 
 (define* (undefined-command key-sequence events)
-  (message "~a is undefined."
-           (string-join key-sequence " "))
   (set! emacsy-ran-undefined-command? #t)
   (values #f 'no-such-command))
 
