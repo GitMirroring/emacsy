@@ -188,7 +188,7 @@ main (int argc, char* argv[])
   // Set up callbacks so that if either the main window or the browser
   // instance is closed, the program will exit.
   g_signal_connect(main_window, "destroy", G_CALLBACK(destroy_window), NULL);
-  g_signal_connect(web_view, "close-web-view", G_CALLBACK(close_window), main_window);
+  g_signal_connect(web_view, "close", G_CALLBACK(close_window), main_window);
 
   // This label will be where we display Emacsy's echo-area.
   label = gtk_label_new("label");
@@ -215,7 +215,7 @@ main (int argc, char* argv[])
 
   // Load a web page into the browser instance.
   webkit_web_view_load_uri(web_view,
-                           "http://shanecelis.github.io/2013/06/15/the-garden/");
+                           "https://www.nongnu.org/emacsy/manual/html_node/index.html");
 
   // Make sure that when the browser area becomes visible, it will get mouse
   // and keyboard events.
