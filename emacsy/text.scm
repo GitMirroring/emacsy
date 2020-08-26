@@ -392,7 +392,7 @@
 
 ;;.
 (define-method-public (buffer:end-of-line (buffer <buffer>) n)
-  (goto-char (+ (point) (- (line-length) (current-column) 1)))
+  (goto-char (+ (point) (- (line-length) (current-column) 0)))
   (when (and (eq? (point) (1- (point-max)))
              (eq? 0 (and=> (char-after (1+ (point))) char->integer)))
     (goto-char (point-max))))

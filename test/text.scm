@@ -65,6 +65,10 @@
 (check (char-before) => #\space)
 (check (char-after) => #\a)
 
+(goto-char (point-min))
+(end-of-line)
+(check (point) => 24)
+
 ;;#(!sdrow dra eseht solleh (17 . 24))
 ;;  1      8   12    18
 ;; is               ^      ^
