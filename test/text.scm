@@ -65,6 +65,14 @@
 (check (char-before) => #\space)
 (check (char-after) => #\a)
 
+;; End of line
+(goto-char (point-min))
+(end-of-line)
+(check (point) => 24)
+
+;; End of line with \n
+(insert #\newline)
+(check (char-before (point)) => #\newline)
 (goto-char (point-min))
 (end-of-line)
 (check (point) => 24)
