@@ -397,11 +397,11 @@
            (lambda ()
              (primitive-command-loop continue-pred))
            #:pass-keys
-           '(silent-quit quit-command-loop quit-command keyboard-quit))
+           '(misc-error silent-quit quit-command-loop quit-command keyboard-quit))
 
           (with-backtrace* (lambda ()
                              (primitive-command-loop continue-pred))
-                           '(silent-quit quit-command-loop))))
+                           '(misc-error silent-quit quit-command-loop quit-command keyboard-quit))))
     (lambda (key . args)
       (case key
         ((silent-quit)
@@ -411,6 +411,11 @@
          (apply throw key args))
         ((encoding-error)
          (emacsy-log-error "ENCODING-ERROR '~a'" (pp-string event-queue)))
+        ((quit-command)
+         (emacsy-log-warning "GOT QUIT-COMMAND in command-loop"))
+        ((misc-error)
+         (emacsy-log-warning "GOT MISC-ERROR in command-loop")
+         (message "Key: ~a Args: ~a" key args))
         (else
          (emacsy-log-error
                  "command-loop: Uncaught throw to '~a: ~a\n" key args))))))
