@@ -392,12 +392,11 @@
 
 ;;.
 (define-method-public (buffer:end-of-line (buffer <buffer>) n)
-  (goto-char (+ (point) (- (line-length) (current-column) 0)))
-  (when (char=? (char-before (point)) #\newline)
-    (backward-char))
-  (when (and (eq? (point) (1- (point-max)))
-             (eq? 0 (and=> (char-after (1+ (point))) char->integer)))
-    (goto-char (point-max))))
+  (let loop ()
+      (forward-char)
+      (unless (or (eq? (char-after) #\newline)
+                  (eq? (point) (point-max)))
+        (loop))))
 
 ;;.
 (define-method-public (buffer:set-mark (buffer <buffer>) pos)
