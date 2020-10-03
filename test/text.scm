@@ -18,6 +18,7 @@
 ;;; You should have received a copy of the GNU General Public License
 ;;; along with Emacsy.  If not, see <http://www.gnu.org/licenses/>.
 (use-modules (check)
+             (emacsy core)
              (emacsy mru-stack)
              (emacsy buffer)
              (emacsy text)
@@ -65,17 +66,20 @@
 (check (char-before) => #\space)
 (check (char-after) => #\a)
 
-;; End of line
-(goto-char (point-min))
-(end-of-line)
-(check (point) => 24)
-
-;; End of line with \n
-(insert #\newline)
-(check (char-before (point)) => #\newline)
-(goto-char (point-min))
-(end-of-line)
-(check (point) => 24)
+;; last line of buffer with \n
+(with-buffer scratch
+  (goto-char (point-min))
+  ;; check from first line
+  (end-of-line)
+  (check (point) => 73)
+  ;; check from second line
+  (next-line)
+  (end-of-line)
+  (check (point) => 146)
+  ;; check from very last line
+  (goto-char 147)
+  (end-of-line)
+  (check (point) => 147))
 
 ;;#(!sdrow dra eseht solleh (17 . 24))
 ;;  1      8   12    18

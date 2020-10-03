@@ -29,6 +29,7 @@
 
 (use-private-modules (emacsy minibuffer))
 
+(set! emacsy-log? #f)
 (set! emacsy-interactive? #t)
 (set! aux-buffer minibuffer)
 
@@ -225,10 +226,22 @@
     (cursor-right! h)
     (cursor-right! h)
     (check (cursor-list->list h) => '("3" "2" "a")))
+
+;; end of line minibuffer
+(with-buffer minibuffer
+  (slot-set! minibuffer 'prompt "")
+  (slot-set! minibuffer 'message "")
+  (kill-region (point) (point-max))
+  (insert "12345")
+  (check (minibuffer-contents) => "12345")
+  (point-min)
+  (end-of-line)
+  (check (point) => 6))
+
 ;;; <+ Test Postscript>=
 ;(run-tests)
 (check-report)
 '(if (> (length test-errors) 0)
     (format #t "~a ERROR in tests: ~a." (length test-errors) (reverse test-errors))
     (format #t "NO ERRORs in tests."))
-;;(exit (if (and (= (length test-errors) 0) (= 0 (length check:failed))) 0 1))
+(exit (if (and (= (length test-errors) 0) (= 0 (length check:failed))) 0 1))
