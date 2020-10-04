@@ -393,11 +393,9 @@
 ;;.
 (define-method-public (buffer:end-of-line (buffer <buffer>) n)
   (when (> (line-length) 0)
-    (goto-char (+ (point) (- (line-length) (current-column) 1))))
-  (when (and (eq? (point) (1- (point-max)))
-             (eq? (class-name (class-of buffer)) '<minibuffer>))
-      (goto-char (point-max))))
-
+    (goto-char (+ (point) (line-length)))
+    (when (eq? (char-after (1- (point))) #\newline)
+      (backward-char))))
 ;;.
 (define-method-public (buffer:set-mark (buffer <buffer>) pos)
   (message "buffer:set-mark not implemented" buffer))

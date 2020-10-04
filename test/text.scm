@@ -79,7 +79,11 @@
   ;; check from very last line
   (goto-char 147)
   (end-of-line)
-  (check (point) => 147))
+  (check (point) => 147)
+  (insert "12345")
+  (beginning-of-line)
+  (end-of-line)
+  (check (point) => 152))
 
 ;;#(!sdrow dra eseht solleh (17 . 24))
 ;;  1      8   12    18
