@@ -88,6 +88,7 @@
             lookup-key
             lookup-key?
             define-key
+            entries
             keymap?
             make-keymap
             lookup-key-entry?))
