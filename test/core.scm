@@ -28,6 +28,9 @@
              (oop goops)
              (srfi srfi-11))
 
+(default-duplicate-binding-handler
+  '(merge-generics replace warn-override-core first))
+
 (use-private-modules (emacsy core))
 (set! emacsy-interactive? #t)
 

@@ -116,7 +116,9 @@
   (buffer-enter-hook #:accessor buffer-enter-hook #:init-form (make-hook 0))
   (buffer-exit-hook #:accessor buffer-exit-hook #:init-form (make-hook 0))
   (buffer-kill-hook #:accessor buffer-kill-hook #:init-form (make-hook 0))
-  (buffer-modes #:accessor buffer-modes #:init-form '() #:init-keyword #:buffer-modes))
+  (buffer-modes #:accessor buffer-modes #:init-form '() #:init-keyword #:buffer-modes)
+  #:metaclass <redefinable-class>)
+
 (export local-keymap local-variables buffer-file-name buffer-enter-hook buffer-exit-hook buffer-kill-hook before-buffer-change-hook after-buffer-change-hook after-change-hook before-change-hook buffer-modified-tick buffer-modes)
 
 ;;.

@@ -84,6 +84,7 @@
   #:use-module (oop goops)
   #:use-module (emacsy util)
   #:use-module (emacsy event)
+  #:declarative? #f
   #:export (<keymap>
             lookup-key
             lookup-key?

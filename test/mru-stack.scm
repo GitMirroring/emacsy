@@ -22,6 +22,9 @@
 (use-modules (emacsy mru-stack)
              (check))
 
+(default-duplicate-binding-handler
+  '(merge-generics replace warn-override-core first))
+
 (use-private-modules (emacsy mru-stack))
 ;;; <mru-stack:test>=
 (define s (make <mru-stack>))

@@ -55,6 +55,7 @@
   #:use-module (emacsy minibuffer)
   #:use-module (emacsy coroutine)
   #:use-module (emacsy agenda)
+  #:declarative? #f
   #:replace (switch-to-buffer
              kill-buffer)
   #:export (read-from-mouse))

@@ -33,6 +33,7 @@
   #:use-module (emacsy block)
   #:use-module (emacsy coroutine)
   #:use-module (emacsy agenda)
+  #:declarative? #f
   #:export (command-loop))
 
 ;;; Commentary:

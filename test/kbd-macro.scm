@@ -28,6 +28,8 @@
              (oop goops)
              (check))
 
+(default-duplicate-binding-handler
+  '(merge-generics replace warn-override-core first))
 (use-private-modules (emacsy kbd-macro))
 
 (set! emacsy-interactive? #t)
