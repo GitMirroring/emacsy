@@ -22,6 +22,7 @@ AC_INIT([Emacsy],
         [guile-user@gnu.org],
         [emacsy])
 AC_CONFIG_AUX_DIR([build-aux])
+AC_CONFIG_MACRO_DIRS([m4])
 
 AM_INIT_AUTOMAKE([-Wall foreign -Wno-portability parallel-tests subdir-objects])
 AM_SILENT_RULES([yes])
