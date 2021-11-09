@@ -1,3 +1,11 @@
 Shane Celis <shane.celis@gmail.com>
 Jan (janneke) Nieuwenhuizen <janneke@gnu.org>
 Amar Singh <nly@disroot.org>
+
+Taken from Guile-2d https://github.com/davexunit/guile-2d
+David Thompson <dthompson2@worcester.edu>
+emacsy/agenda.scm
+emacsy/coroutine.scm
+
+Taken from Guile https://gnu.org/software/guile
+scripts/doc-snarf.scm Martin Grabmüller <mgrabmue@cs.tu-berlin.de>

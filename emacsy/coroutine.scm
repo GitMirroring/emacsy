@@ -1,29 +1,31 @@
-;; https://github.com/davexunit/guile-2d/blob/master/2d/coroutine.scm
-;;
-;; I'm Shane. I'm having a problem trying to fix codefine*.  I wrote
-;; the strip-optargs macro to try to fix it, but I can't get it right.
-;; Help me, #guile!
-
-;;; guile-2d
-;;; Copyright (C) 2013 David Thompson <dthompson2@worcester.edu>
+;;; Emacsy --- An embeddable Emacs-like library using GNU Guile
 ;;;
-;;; Guile-2d is free software: you can redistribute it and/or modify it
-;;; under the terms of the GNU Lesser General Public License as
-;;; published by the Free Software Foundation, either version 3 of the
-;;; License, or (at your option) any later version.
+;;; Copyright (C) 2012, 2013 Shane Celis <shane.celis@gmail.com>
+;;; Copyright (C) 2019 Jan (janneke) Nieuwenhuizen <janneke@gnu.org>
 ;;;
-;;; Guile-2d is distributed in the hope that it will be useful, but
-;;; WITHOUT ANY WARRANTY; without even the implied warranty of
-;;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-;;; Lesser General Public License for more details.
+;;; This file is part of Emacsy.
 ;;;
-;;; You should have received a copy of the GNU Lesser General Public
-;;; License along with this program.  If not, see
-;;; <http://www.gnu.org/licenses/>.
+;;; Emacsy is free software: you can redistribute it and/or modify
+;;; it under the terms of the GNU General Public License as published by
+;;; the Free Software Foundation, either version 3 of the License, or
+;;; (at your option) any later version.
+;;;
+;;; Emacsy is distributed in the hope that it will be useful,
+;;; but WITHOUT ANY WARRANTY; without even the implied warranty of
+;;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+;;; GNU General Public License for more details.
+;;;
+;;; You should have received a copy of the GNU General Public License
+;;; along with Emacsy.  If not, see <http://www.gnu.org/licenses/>.
 
 ;;; Commentary:
 ;;
-;; Cooperative multi-tasking.
+;; Cooperative multi-tasking.  Taken from Guile-2d
+;; https://github.com/davexunit/guile-2d
+;;
+;; I'm Shane. I'm having a problem trying to fix codefine*.  I wrote the
+;; strip-optargs macro to try to fix it, but I can't get it right.  Help
+;; me, #guile!
 ;;
 ;;; Code:
 
