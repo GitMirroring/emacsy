@@ -70,60 +70,59 @@
                         #:select? (git-predicate %source-dir)))
     (build-system glib-or-gtk-build-system)
     (native-inputs
-     `(("autoconf" ,autoconf)
-       ("automake" ,automake)
-       ("bzip2" ,bzip2)
-       ("guile" ,guile-2.2)
-       ("gettext" ,gnu-gettext)
-       ("libtool" ,libtool)
-       ("perl" ,perl)
-       ("pkg-config" ,pkg-config)
-       ("texinfo" ,texinfo)
-       ("texlive" ,(texlive-union (list texlive-generic-epsf)))))
+     (list autoconf
+           automake
+           bzip2
+           gnu-gettext
+           libtool
+           perl
+           pkg-config
+           texinfo
+           (texlive-updmap.cfg (list texlive-epsf))))
     (inputs
-     `(("dbus-glib" ,dbus-glib)
-       ("guile" ,guile-2.2)
-       ("guile-lib" ,guile-lib)
-       ("guile-readline" ,guile-readline)
-       ("freeglut" ,freeglut)
-       ("glib-networking" ,glib-networking)
-       ("gssettings-desktop-schemas"
-        ,gsettings-desktop-schemas)
-       ("webkitgtk" ,webkitgtk)))
+     (list dbus-glib
+           guile-2.2
+           guile2.2-lib
+           guile2.2-readline
+           freeglut
+           glib-networking
+           gsettings-desktop-schemas
+           webkitgtk))
     (arguments
-     `(#:tests? #t
-       #:modules ((guix build gnu-build-system)
+     (list
+      #:configure-flags #~'("BUILD_EXAMPLES=true")
+      #:tests? #t
+      #:imported-modules `((guix build guile-build-system)
+                           (guix build gnu-build-system)
+                           ,@%glib-or-gtk-build-system-modules)
+      #:modules '((guix build guile-build-system)
+                  (guix build gnu-build-system)
                   (guix build glib-or-gtk-build-system)
                   (guix build utils)
-                  (ice-9 popen)
-                  (ice-9 rdelim)
-                  (ice-9 regex)
-                  (ice-9 ftw)
                   (srfi srfi-26))
-       #:phases
-       (modify-phases %standard-phases
-         (add-before 'configure 'setenv
-           (lambda _
-             (setenv "GUILE_AUTO_COMPILE" "0")
-             #t))
-         (add-after 'install 'wrap-binaries
-           (lambda* (#:key inputs outputs #:allow-other-keys)
-             (let* ((out (assoc-ref outputs "out"))
-                    (effective (read-line
-                                (open-pipe* OPEN_READ
-                                            "guile" "-c"
-                                            "(display (effective-version))")))
-                    (deps (map (cut assoc-ref inputs <>) '("guile-lib" "guile-readline")))
-                    (scm-path (map (cut string-append <> "/share/guile/site/" effective) `(,out ,@deps)))
-                    (go-path (map (cut string-append <> "/lib/guile/" effective "/site-ccache/") `(,out ,@deps)))
-                    (examples (filter (cut string-match "emacsy" <>)
-                                      (scandir (string-append out "/bin/"))))
-                    (progs (map (cut string-append out "/bin/" <>)
-                                examples)))
-               (map (cut wrap-program <>
-                         `("GUILE_LOAD_PATH" ":" prefix ,scm-path)
-                         `("GUILE_LOAD_COMPILED_PATH" ":" prefix ,go-path)) progs)
-               #t))))))
+      #:phases
+      #~(modify-phases %standard-phases
+          (add-before 'configure 'setenv
+            (lambda _
+              (setenv "GUILE_AUTO_COMPILE" "0")))
+          (add-after 'install 'wrap-binaries
+            (lambda* (#:key inputs outputs #:allow-other-keys)
+              (let* ((out (assoc-ref outputs "out"))
+                     (deps (cons
+                            (call-with-values (lambda () (target-guile-scm+go out)) cons)
+                            (map (lambda (dep) (call-with-values
+                                                   (lambda () (target-guile-scm+go dep))
+                                                 cons))
+                                 (list (or #$(this-package-input "guile2.2-lib")
+                                           #$(this-package-input "guile-lib"))
+                                       (or #$(this-package-input "guile2.2-readline")
+                                           #$(this-package-input "guile-readline"))))))
+                     (scm-path (map car deps))
+                     (go-path (map cdr deps))
+                     (progs (find-files (string-append out "/bin/"))))
+                (map (cut wrap-program <>
+                          `("GUILE_LOAD_PATH" ":" prefix ,scm-path)
+                          `("GUILE_LOAD_COMPILED_PATH" ":" prefix ,go-path)) progs)))))))
     (home-page "https://savannah.nongnu.org/projects/emacsy")
     (synopsis "Embeddable GNU Emacs-like library using Guile")
     (description
