@@ -42,8 +42,8 @@
               "Describe variable: "
               (emacsy-collect-kind (current-module) 'variable 1)
               #:to-string symbol->string)))
-  ;;(message "Describing variable ~a: ~a" symbol (variable-documentation symbol))
-  (message "~a" (variable-documentation symbol)))
+  ;;(message "Describing variable ~a: ~a" symbol (documentation symbol))
+  (message "~a" (documentation symbol)))
 
 ;;.
 (define-interactive (describe-command #:optional symbol) #t)
@@ -55,7 +55,7 @@
               "Describe command: "
               (emacsy-collect-kind (current-module) 'command 1)
               #:to-string symbol->string)))
-  ;;(message "Describing variable ~a: ~a" symbol (variable-documentation symbol))
+  ;;(message "Describing variable ~a: ~a" symbol (documentation symbol))
   (message "~a" (procedure-documentation (module-ref (current-module) symbol))))
 ;;; <help:keymap>=
 

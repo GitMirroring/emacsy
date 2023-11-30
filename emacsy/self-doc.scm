@@ -79,7 +79,7 @@ OBJECT can be a procedure, macro or any object that has its
             (else
              (scm-error
               'no-such-variable
-              "variable-documentation"
+              "documentation"
               "Expected a symbol in the current module or a variable; got ~a"
               (list variable-or-symbol)
               #f)))))
