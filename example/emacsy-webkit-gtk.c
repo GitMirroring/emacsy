@@ -58,27 +58,28 @@
 #include <libguile.h>
 
 /* Event Handlers */
-static void destroy_window(GtkWidget* widget, GtkWidget* window);
-static gboolean close_window(WebKitWebView* webView, GtkWidget* window);
-static gboolean key_press(GtkWidget* widget, GdkEventKey* event, gpointer user_data);
-static gboolean process_and_update_emacsy(void *user_data);
+static void destroy_window (GtkWidget * widget, GtkWidget * window);
+static gboolean close_window (WebKitWebView * webView, GtkWidget * window);
+static gboolean key_press (GtkWidget * widget, GdkEventKey * event,
+                           gpointer user_data);
+static gboolean process_and_update_emacsy (void *user_data);
 
 /* Registers the Scheme primitive procedures */
-static void init_primitives(void);
+static void init_primitives (void);
 
 /* Scheme Primitives */
-SCM scm_webkit_load_url(SCM url);
+SCM scm_webkit_load_url (SCM url);
 
 
 
-SCM scm_webkit_forward();
-SCM scm_webkit_backward();
-SCM scm_webkit_reload();
-SCM scm_webkit_find_next(SCM text);
-SCM scm_webkit_find_previous(SCM text);
-SCM scm_webkit_find_finish();
-SCM scm_webkit_zoom_in();
-SCM scm_webkit_zoom_out();
+SCM scm_webkit_forward ();
+SCM scm_webkit_backward ();
+SCM scm_webkit_reload ();
+SCM scm_webkit_find_next (SCM text);
+SCM scm_webkit_find_previous (SCM text);
+SCM scm_webkit_find_finish ();
+SCM scm_webkit_zoom_in ();
+SCM scm_webkit_zoom_out ();
 //SCM scm_webkit_eval_javascript(SCM script, SCM when_finished_proc);
 
 /* Global state */
@@ -86,7 +87,8 @@ GtkWidget *label;               /* Shows Emacsy's echo area or minibuffer */
 WebKitWebView *web_view;        /* The WebKit browser */
 
 int
-try_load_startup (char const* prefix, char const* dir, char const* startup_script)
+try_load_startup (char const *prefix, char const *dir,
+                  char const *startup_script)
 {
   static char file_name[PATH_MAX];
   if (prefix)
@@ -118,24 +120,24 @@ try_load_startup (char const* prefix, char const* dir, char const* startup_scrip
   Create a minimal web browser that has Emacsy integrated into it.
  */
 int
-main (int argc, char* argv[])
+main (int argc, char *argv[])
 {
   int err;
   // Initialize GNU Guile.
-  scm_init_guile();
+  scm_init_guile ();
   // Initialize Emacsy.
-  err = emacsy_initialize(EMACSY_INTERACTIVE);
+  err = emacsy_initialize (EMACSY_INTERACTIVE);
   if (err)
     return err;
 
   // Register the primitive procedures that control the browser.
-  init_primitives();
+  init_primitives ();
 
   // You can evaluate S-expressions here.
-  scm_c_eval_string("(use-modules (system repl error-handling))"
-                    "(define (safe-load filename)              "
-                    "  (call-with-error-handling               "
-                    "    (lambda () (load filename))))         ");
+  scm_c_eval_string ("(use-modules (system repl error-handling))"
+                     "(define (safe-load filename)              "
+                     "  (call-with-error-handling               "
+                     "    (lambda () (load filename))))         ");
 
   // But to make the application easy to mold, it's best to load the
   // Scheme code from a file.
@@ -147,86 +149,90 @@ main (int argc, char* argv[])
   dirname (dirname (prefix));
 
   if (!try_load_startup (0, 0, startup_script)
-      &&!try_load_startup (getenv ("EMACSY_SYSCONFDIR"), "/", startup_script)
-      &&!try_load_startup (prefix, "/", startup_script)
-      &&!try_load_startup (prefix, "/etc/emacsy/", startup_script))
+      && !try_load_startup (getenv ("EMACSY_SYSCONFDIR"), "/", startup_script)
+      && !try_load_startup (prefix, "/", startup_script)
+      && !try_load_startup (prefix, "/etc/emacsy/", startup_script))
     fprintf (stderr, "error: failed to find '%s'.\n", startup_script);
 
   // Initialize GTK+.
-  gtk_init(&argc, &argv);
+  gtk_init (&argc, &argv);
 
   // Create an 800x600 window that will contain the browser instance.
-  GtkWidget *main_window = gtk_window_new(GTK_WINDOW_TOPLEVEL);
-  gtk_window_set_default_size(GTK_WINDOW(main_window), 800, 600);
+  GtkWidget *main_window = gtk_window_new (GTK_WINDOW_TOPLEVEL);
+  gtk_window_set_default_size (GTK_WINDOW (main_window), 800, 600);
   //gtk_window_set_size(GTK_WINDOW(main_window), 800, 600);
 
   GdkGeometry geom_struct;
   geom_struct.max_width = 800;
   geom_struct.max_height = 600;
-  gtk_window_set_geometry_hints(GTK_WINDOW(main_window),
-                                NULL,
-                                &geom_struct,
-                                GDK_HINT_MAX_SIZE);
+  gtk_window_set_geometry_hints (GTK_WINDOW (main_window),
+                                 NULL, &geom_struct, GDK_HINT_MAX_SIZE);
   /* you might need to use GTK_STATE_ACTIVE or GTK_STATE_PRELIGHT */
 #if 0
-  GdkColor black = {0, 0x0, 0x0, 0x0};
-  GdkColor white = {0, 0xFFFF, 0xFFFF, 0xFFFF};
-  gtk_widget_override_background_color (GTK_WINDOW (main_window), GTK_STATE_NORMAL, &black);
-  gtk_widget_override_foreground_color (GTK_WINDOW (main_window), GTK_STATE_NORMAL, &white);
+  GdkColor black = { 0, 0x0, 0x0, 0x0 };
+  GdkColor white = { 0, 0xFFFF, 0xFFFF, 0xFFFF };
+  gtk_widget_override_background_color (GTK_WINDOW (main_window),
+                                        GTK_STATE_NORMAL, &black);
+  gtk_widget_override_foreground_color (GTK_WINDOW (main_window),
+                                        GTK_STATE_NORMAL, &white);
 #endif
 
   // Create a browser instance
-  web_view = WEBKIT_WEB_VIEW(webkit_web_view_new());
+  web_view = WEBKIT_WEB_VIEW (webkit_web_view_new ());
   //webkit_web_view_set_highlight_text_matches(web_view, TRUE);
 
   // Create a scrollable area, and put the browser instance into it
-  GtkWidget *scrolled_window = gtk_scrolled_window_new(NULL, NULL);
-  gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scrolled_window),
-                                 GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
-  gtk_container_add(GTK_CONTAINER(scrolled_window), GTK_WIDGET(web_view));
+  GtkWidget *scrolled_window = gtk_scrolled_window_new (NULL, NULL);
+  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scrolled_window),
+                                  GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
+  gtk_container_add (GTK_CONTAINER (scrolled_window), GTK_WIDGET (web_view));
 
   // Set up callbacks so that if either the main window or the browser
   // instance is closed, the program will exit.
-  g_signal_connect(main_window, "destroy", G_CALLBACK(destroy_window), NULL);
-  g_signal_connect(web_view, "close-web-view", G_CALLBACK(close_window), main_window);
+  g_signal_connect (main_window, "destroy", G_CALLBACK (destroy_window),
+                    NULL);
+  g_signal_connect (web_view, "close-web-view", G_CALLBACK (close_window),
+                    main_window);
 
   // This label will be where we display Emacsy's echo-area.
-  label = gtk_label_new("label");
-  gtk_misc_set_alignment(GTK_MISC(label), 0.0f, 0.0f);
-  gtk_label_set_use_underline(GTK_LABEL(label), FALSE);
-  gtk_label_set_line_wrap(GTK_LABEL(label), TRUE);
-  gtk_label_set_single_line_mode(GTK_LABEL(label), TRUE);
-  gtk_label_set_max_width_chars(GTK_LABEL(label), 160);
+  label = gtk_label_new ("label");
+  gtk_misc_set_alignment (GTK_MISC (label), 0.0f, 0.0f);
+  gtk_label_set_use_underline (GTK_LABEL (label), FALSE);
+  gtk_label_set_line_wrap (GTK_LABEL (label), TRUE);
+  gtk_label_set_single_line_mode (GTK_LABEL (label), TRUE);
+  gtk_label_set_max_width_chars (GTK_LABEL (label), 160);
 
   // While idle, process events in Emacsy and upate the echo-area.
-  g_idle_add((GSourceFunc) process_and_update_emacsy, NULL);
+  g_idle_add ((GSourceFunc) process_and_update_emacsy, NULL);
 
   // Handle key press and release events.
-  g_signal_connect(main_window, "key_press_event", G_CALLBACK(key_press), NULL);
-  g_signal_connect(main_window, "key_release_event", G_CALLBACK(key_press), NULL);
+  g_signal_connect (main_window, "key_press_event", G_CALLBACK (key_press),
+                    NULL);
+  g_signal_connect (main_window, "key_release_event", G_CALLBACK (key_press),
+                    NULL);
 
   GtkWidget *vbox;
-  vbox = gtk_vbox_new(FALSE, 1);
-  gtk_container_add(GTK_CONTAINER(vbox), scrolled_window);
-  gtk_box_pack_start(GTK_BOX(vbox), label, FALSE, FALSE, 0);
+  vbox = gtk_vbox_new (FALSE, 1);
+  gtk_container_add (GTK_CONTAINER (vbox), scrolled_window);
+  gtk_box_pack_start (GTK_BOX (vbox), label, FALSE, FALSE, 0);
 
   // Put the scrollable area into the main window.
-  gtk_container_add(GTK_CONTAINER(main_window), vbox);
+  gtk_container_add (GTK_CONTAINER (main_window), vbox);
 
   // Load a web page into the browser instance.
-  webkit_web_view_load_uri(web_view,
-                           "http://shanecelis.github.io/2013/06/15/the-garden/");
+  webkit_web_view_load_uri (web_view,
+                            "http://shanecelis.github.io/2013/06/15/the-garden/");
 
   // Make sure that when the browser area becomes visible, it will get mouse
   // and keyboard events.
-  gtk_widget_grab_focus(GTK_WIDGET(web_view));
+  gtk_widget_grab_focus (GTK_WIDGET (web_view));
 
   // Make sure the main window and all its contents are visible.
-  gtk_widget_show_all(main_window);
-  gtk_window_set_resizable(GTK_WINDOW(main_window), FALSE);
+  gtk_widget_show_all (main_window);
+  gtk_window_set_resizable (GTK_WINDOW (main_window), FALSE);
 
   // Run the main GTK+ event loop.
-  gtk_main();
+  gtk_main ();
 
   return 0;
 }
@@ -236,30 +242,35 @@ main (int argc, char* argv[])
   ==============
 */
 
-static void destroy_window(GtkWidget* widget, GtkWidget* window)
+static void
+destroy_window (GtkWidget *widget, GtkWidget *window)
 {
-  gtk_main_quit();
+  gtk_main_quit ();
 }
 
-static gboolean close_window(WebKitWebView* web_view, GtkWidget* window)
+static gboolean
+close_window (WebKitWebView *web_view, GtkWidget *window)
 {
-  gtk_widget_destroy(window);
+  gtk_widget_destroy (window);
   return TRUE;
 }
 
-static int scm_c_char_to_int(const char *char_name) {
+static int
+scm_c_char_to_int (const char *char_name)
+{
   /* I should put a regex in here to validate it's a char */
-  return scm_to_int(scm_char_to_integer(scm_c_eval_string(char_name)));
+  return scm_to_int (scm_char_to_integer (scm_c_eval_string (char_name)));
 }
 
-static gboolean key_press(GtkWidget* widget, GdkEventKey* event, gpointer user_data)
+static gboolean
+key_press (GtkWidget *widget, GdkEventKey *event, gpointer user_data)
 {
   static guint32 last_unichar = 0;
   guint32 unichar;
   GdkModifierType modifiers;
   int mod_flags = 0;
 
-  modifiers = gtk_accelerator_get_default_mod_mask();
+  modifiers = gtk_accelerator_get_default_mod_mask ();
   if (event->state & modifiers & GDK_CONTROL_MASK)
     mod_flags |= EMACSY_MODKEY_CONTROL;
 
@@ -272,81 +283,93 @@ static gboolean key_press(GtkWidget* widget, GdkEventKey* event, gpointer user_d
   if (event->state & modifiers & GDK_MOD1_MASK)
     mod_flags |= EMACSY_MODKEY_META;
 
-  unichar = gdk_keyval_to_unicode(event->keyval);
+  unichar = gdk_keyval_to_unicode (event->keyval);
 
   // Fix up any key values that don't translate perfectly.
   if (event->keyval == GDK_KEY_BackSpace)
-    unichar = scm_c_char_to_int("#\\del");
+    unichar = scm_c_char_to_int ("#\\del");
 
   // If unichar is 0 then it's not a regular key, e.g., Control, Meta, etc.
 
-  if (event->type == GDK_KEY_PRESS) {
-    printf("Key press %d %s (unicode %d last_unichar %d)\n",
-           event->keyval, event->string, unichar, last_unichar);
-    // Fix up some keys.
-    if (unichar) {
-      // Register the key event with Emacsy.
-      emacsy_key_event(unichar, mod_flags);
-      /*
-         One can do the event handling and the actual processing
-         separately in Emacsy.  However, in this case, it's convenient
-         to do some processing in the event handling here so we know
-         whether or not to pass the event on to the browser.
-       */
-      int flags = emacsy_tick();
+  if (event->type == GDK_KEY_PRESS)
+    {
+      printf ("Key press %d %s (unicode %d last_unichar %d)\n",
+              event->keyval, event->string, unichar, last_unichar);
+      // Fix up some keys.
+      if (unichar)
+        {
+          // Register the key event with Emacsy.
+          emacsy_key_event (unichar, mod_flags);
+          /*
+             One can do the event handling and the actual processing
+             separately in Emacsy.  However, in this case, it's convenient
+             to do some processing in the event handling here so we know
+             whether or not to pass the event on to the browser.
+           */
+          int flags = emacsy_tick ();
 
-      printf("flags = %d\n", flags);
-      if (flags & EMACSY_RAN_UNDEFINED_COMMAND_P) {
-        printf("Passing to browser.\n");
-        return FALSE; // Pass the event through to the web browser.
-      } else {
-        printf("Emacsy handled it.\n");
-        last_unichar = unichar;
-        return TRUE; // Emacsy handled it. Don't pass the event through.
-      }
+          printf ("flags = %d\n", flags);
+          if (flags & EMACSY_RAN_UNDEFINED_COMMAND_P)
+            {
+              printf ("Passing to browser.\n");
+              return FALSE;     // Pass the event through to the web browser.
+            }
+          else
+            {
+              printf ("Emacsy handled it.\n");
+              last_unichar = unichar;
+              return TRUE;      // Emacsy handled it. Don't pass the event through.
+            }
+        }
     }
-  } else if (event->type == GDK_KEY_RELEASE) {
-    /*
-       We receive both key presses and key releases.  If we decide not
-       to pass a key event when pressed, then we remember it
-       (last_unichar) such that we squelch the key release event too.
-     */
-    printf("Key release %d %s (unicode %d last_unichar %d)\n",
-           event->keyval, event->string, unichar, last_unichar);
-    if (last_unichar && last_unichar == unichar) {
-      last_unichar = 0;
-      return TRUE; // Don't pass event to the browser.
+  else if (event->type == GDK_KEY_RELEASE)
+    {
+      /*
+         We receive both key presses and key releases.  If we decide not
+         to pass a key event when pressed, then we remember it
+         (last_unichar) such that we squelch the key release event too.
+       */
+      printf ("Key release %d %s (unicode %d last_unichar %d)\n",
+              event->keyval, event->string, unichar, last_unichar);
+      if (last_unichar && last_unichar == unichar)
+        {
+          last_unichar = 0;
+          return TRUE;          // Don't pass event to the browser.
+        }
     }
-  }
-  return FALSE; // Pass the event to the browser.
+  return FALSE;                 // Pass the event to the browser.
 }
 
 /*
   Process events in Emacsy then update the echo area at the bottom of the
   screen.
  */
-static gboolean process_and_update_emacsy(void *user_data)
+static gboolean
+process_and_update_emacsy (void *user_data)
 {
   // Process events and any background coroutines.
-  int flags = emacsy_tick();
+  int flags = emacsy_tick ();
 
   // If there's been a request to quit, quit.
   if (flags & EMACSY_QUIT_APPLICATION_P)
-    gtk_main_quit();
+    gtk_main_quit ();
 
   // Update the status line.
-  const char *status = emacsy_message_or_echo_area();
+  const char *status = emacsy_message_or_echo_area ();
   // Use markup to style the status line.
-  char *markup = g_markup_printf_escaped ("<span foreground=\"white\" background=\"black\" underline=\"single\"><tt>%s </tt></span>", status);
-  gtk_label_set_markup(GTK_LABEL(label), markup);
-  g_free(markup);
+  char *markup =
+    g_markup_printf_escaped
+    ("<span foreground=\"white\" background=\"black\" underline=\"single\"><tt>%s </tt></span>",
+     status);
+  gtk_label_set_markup (GTK_LABEL (label), markup);
+  g_free (markup);
 
   // Show the cursor.  Exercise for the reader: Make it blink.
   char message[255];
-  memset(message, ' ', 254);
+  memset (message, ' ', 254);
   message[255] = NULL;
-  message[emacsy_minibuffer_point() - 1] = '_';
-  gtk_label_set_pattern(GTK_LABEL(label), message);
+  message[emacsy_minibuffer_point () - 1] = '_';
+  gtk_label_set_pattern (GTK_LABEL (label), message);
 
   return TRUE;
 }
@@ -358,83 +381,80 @@ static gboolean process_and_update_emacsy(void *user_data)
   These C functions are exposed as callable procedures in Scheme.
 */
 
-SCM_DEFINE(scm_webkit_load_url, "webkit-load-url", 1, 0, 0,
-           (SCM scm_url),
-           "Loads a given URL into the WebView.")
+SCM_DEFINE (scm_webkit_load_url, "webkit-load-url", 1, 0, 0,
+            (SCM scm_url), "Loads a given URL into the WebView.")
 {
-    const char *c_url = scm_to_locale_string(scm_url);
-    webkit_web_view_load_uri(web_view, c_url);
-    return SCM_UNSPECIFIED;
+  const char *c_url = scm_to_locale_string (scm_url);
+  webkit_web_view_load_uri (web_view, c_url);
+  return SCM_UNSPECIFIED;
 }
 
-SCM_DEFINE(scm_webkit_forward, "webkit-forward", 0, 0, 0,
-           (),
-           "Move browser forward.")
+SCM_DEFINE (scm_webkit_forward, "webkit-forward", 0, 0, 0,
+            (), "Move browser forward.")
 {
-  if (webkit_web_view_can_go_forward(web_view)) {
-    webkit_web_view_go_forward(web_view);
-    return SCM_BOOL_T;
-  }
+  if (webkit_web_view_can_go_forward (web_view))
+    {
+      webkit_web_view_go_forward (web_view);
+      return SCM_BOOL_T;
+    }
   return SCM_BOOL_F;
 }
 
-SCM_DEFINE(scm_webkit_backward, "webkit-backward", 0, 0, 0,
-           (),
-           "Move browser backward.")
+SCM_DEFINE (scm_webkit_backward, "webkit-backward", 0, 0, 0,
+            (), "Move browser backward.")
 {
-  if (webkit_web_view_can_go_back(web_view)) {
-    webkit_web_view_go_back(web_view);
-    return SCM_BOOL_T;
-  }
+  if (webkit_web_view_can_go_back (web_view))
+    {
+      webkit_web_view_go_back (web_view);
+      return SCM_BOOL_T;
+    }
   return SCM_BOOL_F;
 }
 
-SCM_DEFINE(scm_webkit_reload, "webkit-reload", 0, 0, 0,
-           (),
-           "Reload browser.")
+SCM_DEFINE (scm_webkit_reload, "webkit-reload", 0, 0, 0,
+            (), "Reload browser.")
 {
   webkit_web_view_reload (web_view);
   return SCM_UNSPECIFIED;
 }
 
-SCM_DEFINE(scm_webkit_find_next, "webkit-find-next", 1, 0, 0,
-           (SCM text),
-           "Find next.")
+SCM_DEFINE (scm_webkit_find_next, "webkit-find-next", 1, 0, 0,
+            (SCM text), "Find next.")
 {
-  const char *c_text = scm_to_locale_string(text);
-  webkit_find_controller_search (webkit_web_view_get_find_controller (web_view), c_text, WEBKIT_FIND_OPTIONS_CASE_INSENSITIVE, 0);
+  const char *c_text = scm_to_locale_string (text);
+  webkit_find_controller_search (webkit_web_view_get_find_controller
+                                 (web_view), c_text,
+                                 WEBKIT_FIND_OPTIONS_CASE_INSENSITIVE, 0);
   return SCM_UNSPECIFIED;
 }
 
-SCM_DEFINE(scm_webkit_find_previous, "webkit-find-previous", 1, 0, 0,
-           (SCM text),
-           "Find previous.")
+SCM_DEFINE (scm_webkit_find_previous, "webkit-find-previous", 1, 0, 0,
+            (SCM text), "Find previous.")
 {
-  const char *c_text = scm_to_locale_string(text);
-  webkit_find_controller_search (webkit_web_view_get_find_controller (web_view), c_text, WEBKIT_FIND_OPTIONS_CASE_INSENSITIVE|WEBKIT_FIND_OPTIONS_BACKWARDS, 0);
+  const char *c_text = scm_to_locale_string (text);
+  webkit_find_controller_search (webkit_web_view_get_find_controller
+                                 (web_view), c_text,
+                                 WEBKIT_FIND_OPTIONS_CASE_INSENSITIVE |
+                                 WEBKIT_FIND_OPTIONS_BACKWARDS, 0);
   return SCM_UNSPECIFIED;
 }
 
-SCM_DEFINE(scm_webkit_find_finish, "webkit-find-finish", 0, 0, 0,
-           (),
-           "Find finish.")
+SCM_DEFINE (scm_webkit_find_finish, "webkit-find-finish", 0, 0, 0,
+            (), "Find finish.")
 {
-  webkit_find_controller_search_finish (webkit_web_view_get_find_controller (web_view));
+  webkit_find_controller_search_finish (webkit_web_view_get_find_controller
+                                        (web_view));
   return SCM_UNSPECIFIED;
 }
 
-SCM_DEFINE(scm_webkit_zoom_in, "webkit-zoom-in", 0, 0, 0,
-           (),
-           "Zoom in.")
+SCM_DEFINE (scm_webkit_zoom_in, "webkit-zoom-in", 0, 0, 0, (), "Zoom in.")
 {
   gdouble zoom = webkit_web_view_get_zoom_level (web_view);
   webkit_web_view_set_zoom_level (web_view, zoom * 1.1);
   return SCM_UNSPECIFIED;
 }
 
-SCM_DEFINE(scm_webkit_zoom_out, "webkit-zoom-out", 0, 0, 0,
-           (),
-           "Zoom out.")
+SCM_DEFINE (scm_webkit_zoom_out, "webkit-zoom-out", 0, 0, 0, (), "Zoom out.")
 {
   gdouble zoom = webkit_web_view_get_zoom_level (web_view);
   webkit_web_view_set_zoom_level (web_view, zoom / 1.1);
@@ -500,7 +520,8 @@ SCM_DEFINE(scm_webkit_eval_javascript, "webkit-eval-javascript", 2, 0, 0,
 }
 */
 
-static void init_primitives(void)
+static void
+init_primitives (void)
 {
 /*
   We use guile-snarf to generate main.c.x that helps us register the C

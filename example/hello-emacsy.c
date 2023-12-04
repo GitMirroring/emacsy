@@ -46,8 +46,9 @@
 
 void display_func ();
 void keyboard_func (unsigned char glut_key, int x, int y);
-void draw_string (int, int, char*);
-char * try_load_startup (char const* prefix, char const* dir, char const* startup_script);
+void draw_string (int, int, char *);
+char *try_load_startup (char const *prefix, char const *dir,
+                        char const *startup_script);
 void primitives_init ();
 
 /*
@@ -70,7 +71,7 @@ main (int argc, char *argv[])
  * Initialize GLUT.
  */
   glutInit (&argc, argv);
-  glutInitDisplayMode (GLUT_RGB|GLUT_DOUBLE);
+  glutInitDisplayMode (GLUT_RGB | GLUT_DOUBLE);
   glutInitWindowSize (500, 500);
   glutCreateWindow ("Hello, Emacsy!");
   glutDisplayFunc (display_func);
@@ -86,8 +87,7 @@ main (int argc, char *argv[])
   if (argc == 2 && strcmp ("--batch", argv[1]) == 0)
     interactive = 0;
   err = emacsy_initialize (interactive
-                           ? EMACSY_INTERACTIVE
-                           : EMACSY_NON_INTERACTIVE);
+                           ? EMACSY_INTERACTIVE : EMACSY_NON_INTERACTIVE);
   if (err)
     exit (err);
 /* primitives_init ();
@@ -107,9 +107,9 @@ main (int argc, char *argv[])
   dirname (dirname (prefix));
 
   if (!try_load_startup (0, 0, startup_script)
-      &&!try_load_startup (getenv ("EMACSY_SYSCONFDIR"), "/", startup_script)
-      &&!try_load_startup (prefix, "/", startup_script)
-      &&!try_load_startup (prefix, "/etc/emacsy/", startup_script))
+      && !try_load_startup (getenv ("EMACSY_SYSCONFDIR"), "/", startup_script)
+      && !try_load_startup (prefix, "/", startup_script)
+      && !try_load_startup (prefix, "/etc/emacsy/", startup_script))
     fprintf (stderr, "error: failed to find '%s'.\n", startup_script);
 /* void glutMainLoop ();
  * Enter GLUT main loop, not return.
@@ -156,9 +156,7 @@ keyboard_func (unsigned char glut_key, int x, int y)
  * The keys @verb{|C-a|} and @verb{|C-b|} return @code{1} and @code{2}
  * respectively.  We want to map these to their actual character values.
  */
-  key = mod_flags & EMACSY_MODKEY_CONTROL
-    ? glut_key + ('a' - 1)
-    : glut_key;
+  key = mod_flags & EMACSY_MODKEY_CONTROL ? glut_key + ('a' - 1) : glut_key;
   emacsy_key_event (key, mod_flags);
   glutPostRedisplay ();
 }
@@ -181,9 +179,7 @@ display_func ()
   glMatrixMode (GL_PROJECTION);
   glLoadIdentity ();
   glOrtho (0.0, 500.0, 0.0, 500.0, -2.0, 500.0);
-  gluLookAt (0,   0,   2,
-             0.0, 0.0, 0.0,
-             0.0, 1.0, 0.0);
+  gluLookAt (0, 0, 2, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0);
 
   glMatrixMode (GL_MODELVIEW);
   glColor3f (1, 1, 1);
@@ -227,8 +223,7 @@ draw_string (int x, int y, char *string)
   glTranslatef (x, y, 0.);
   glScalef (0.2, 0.2, 1.0);
   while (*string)
-    glutStrokeCharacter (GLUT_STROKE_ROMAN,
-                         *string++);
+    glutStrokeCharacter (GLUT_STROKE_ROMAN, *string++);
 }
 
 /*
@@ -259,8 +254,7 @@ SCM_DEFINE (scm_get_counter, "get-counter",
             /* required arg count    */ 0,
             /* optional arg count    */ 0,
             /* variable length args? */ 0,
-            (),
-            "Returns value of counter.")
+            (), "Returns value of counter.")
 {
   return scm_from_int (counter);
 }
@@ -275,9 +269,7 @@ SCM_DEFINE (scm_get_counter, "get-counter",
 
 SCM_DEFINE (scm_set_counter_x, "set-counter!",
             /* required, optional, var. length? */
-            1, 0, 0,
-            (SCM value),
-            "Sets value of counter.")
+            1, 0, 0, (SCM value), "Sets value of counter.")
 {
   counter = scm_to_int (value);
   glutPostRedisplay ();
@@ -300,7 +292,8 @@ primitives_init ()
  * Locate the @file{hello-emacsy.scm} Guile initialization and load it.
  */
 char *
-try_load_startup (char const* prefix, char const* dir, char const* startup_script)
+try_load_startup (char const *prefix, char const *dir,
+                  char const *startup_script)
 {
   static char file_name[PATH_MAX];
   if (prefix)

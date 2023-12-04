@@ -56,7 +56,8 @@ emacsy_initialize (int init_flags)
     return err;
 
   (void) scm_call_1 (scm_c_emacsy_ref ("emacsy-initialize"),
-                     (init_flags & EMACSY_INTERACTIVE) ? SCM_BOOL_T : SCM_BOOL_F);
+                     (init_flags & EMACSY_INTERACTIVE) ? SCM_BOOL_T :
+                     SCM_BOOL_F);
 
   return err;
 }
@@ -73,8 +74,7 @@ emacsy_key_event (int char_code, int modifier_key_flags)
   //fprintf (stderr, "c = %d\n", scm_to_int (scm_char_to_integer (c)));
 
   (void) scm_call_2 (scm_c_emacsy_ref ("emacsy-key-event"),
-                     c,
-                     modifier_key_flags_to_list (modifier_key_flags));
+                     c, modifier_key_flags_to_list (modifier_key_flags));
 }
 
 /* void emacsy_mouse_event (int x, int y, int state, int button, int modifier_key_flags)
@@ -82,29 +82,34 @@ emacsy_key_event (int char_code, int modifier_key_flags)
  */
 void
 emacsy_mouse_event (int x, int y,
-                    int state,
-                    int button,
-                    int modifier_key_flags)
+                    int state, int button, int modifier_key_flags)
 {
-  SCM down_sym   = scm_c_string_to_symbol ("down");
-  SCM up_sym     = scm_c_string_to_symbol ("up");
+  SCM down_sym = scm_c_string_to_symbol ("down");
+  SCM up_sym = scm_c_string_to_symbol ("up");
   SCM motion_sym = scm_c_string_to_symbol ("motion");
   SCM state_sym;
-  switch (state) {
-  case EMACSY_MOUSE_BUTTON_UP:   state_sym = up_sym;     break;
-  case EMACSY_MOUSE_BUTTON_DOWN: state_sym = down_sym;   break;
-  case EMACSY_MOUSE_MOTION:      state_sym = motion_sym; break;
-  default:
-    fprintf (stderr, "warning: mouse event state received invalid input %d.\n",
-             state);
-    return;
-  }
+  switch (state)
+    {
+    case EMACSY_MOUSE_BUTTON_UP:
+      state_sym = up_sym;
+      break;
+    case EMACSY_MOUSE_BUTTON_DOWN:
+      state_sym = down_sym;
+      break;
+    case EMACSY_MOUSE_MOTION:
+      state_sym = motion_sym;
+      break;
+    default:
+      fprintf (stderr,
+               "warning: mouse event state received invalid input %d.\n",
+               state);
+      return;
+    }
 
   (void) scm_call_3 (scm_c_emacsy_ref ("emacsy-mouse-event"),
                      scm_vector (scm_list_2 (scm_from_int (x),
                                              scm_from_int (y))),
-                     scm_from_int (button),
-                     state_sym);
+                     scm_from_int (button), state_sym);
 }
 
 /* int emacsy_tick ()
@@ -125,8 +130,8 @@ emacsy_tick ()
 
 /* char *emacsy_message_or_echo_area ()
  */
-char
-*emacsy_message_or_echo_area ()
+char *
+emacsy_message_or_echo_area ()
 {
   return scm_to_locale_string
     (scm_call_0 (scm_c_emacsy_ref ("emacsy-message-or-echo-area")));
@@ -172,7 +177,8 @@ emacsy_run_hook_0 (char const *hook_name)
 int
 emacsy_minibuffer_point ()
 {
-  return scm_to_int (scm_call_0 (scm_c_emacsy_ref ("emacsy-minibuffer-point")));
+  return
+    scm_to_int (scm_call_0 (scm_c_emacsy_ref ("emacsy-minibuffer-point")));
 }
 
 /* int emacsy_terminate ()
@@ -219,14 +225,15 @@ emacsy_load_module (char const *module)
   SCM result = scm_internal_catch (SCM_BOOL_T,
                                    load_module_try, (void *) module,
                                    load_module_error, (void *) module);
-  if (scm_is_false (scm_car (result))) {
-    fprintf (stderr, "error: Unable to load module (%s); got error to key %s with args %s. Try setting the "
-             "GUILE_LOAD_PATH environment variable.\n", module,
-             scm_to_locale_string (scm_car (scm_cdr (result))),
-             scm_to_locale_string (scm_car (scm_cdr (scm_cdr (result))))
-             );
-    return 1; //EMACSY_ERR_NO_MODULE;
-  }
+  if (scm_is_false (scm_car (result)))
+    {
+      fprintf (stderr,
+               "error: Unable to load module (%s); got error to key %s with args %s. Try setting the "
+               "GUILE_LOAD_PATH environment variable.\n", module,
+               scm_to_locale_string (scm_car (scm_cdr (result))),
+               scm_to_locale_string (scm_car (scm_cdr (scm_cdr (result)))));
+      return 1;                 //EMACSY_ERR_NO_MODULE;
+    }
   return 0;
 }
 
@@ -235,7 +242,8 @@ emacsy_load_module (char const *module)
 SCM
 modifier_key_flags_to_list (int modifier_key_flags)
 {
-  const char* modifiers[] = { "alt", "control", "hyper", "meta", "super", "shift" };
+  const char *modifiers[] =
+    { "alt", "control", "hyper", "meta", "super", "shift" };
   SCM list = SCM_EOL;
   for (int i = 0; i < EMACSY_MODKEY_COUNT; i++)
     if (modifier_key_flags & (1 << i))
@@ -247,7 +255,7 @@ modifier_key_flags_to_list (int modifier_key_flags)
 /* SCM scm_c_string_to_symbol (char const* str)
  */
 SCM
-scm_c_string_to_symbol (char const* str)
+scm_c_string_to_symbol (char const *str)
 {
   return scm_string_to_symbol (scm_from_locale_string (str));
 }
@@ -272,7 +280,7 @@ SCM_DEFINE (scm_modifier_key_flags_to_list, "modifier-key-flags->list",
  * Ref @var{name} from emacsy module.
  */
 SCM
-scm_c_emacsy_ref (char const* name)
+scm_c_emacsy_ref (char const *name)
 {
   return scm_c_public_ref ("emacsy emacsy", name);
 }

@@ -124,17 +124,17 @@ This procedure foos, or bars, depending on the argument @var{braz}.
 (define (doc-snarf . args)
   (let ((options (getopt-long (cons "doc-snarf" args) command-synopsis)))
     (let ((help-wanted (option-ref options 'help #f))
-	  (version-wanted (option-ref options 'version #f))
-	  (texinfo-wanted (option-ref options 'texinfo #f))
-	  (lang (string->symbol
+    (version-wanted (option-ref options 'version #f))
+    (texinfo-wanted (option-ref options 'texinfo #f))
+    (lang (string->symbol
                  (string-downcase (option-ref options 'lang "scheme")))))
       (cond
        (version-wanted (display-version))
        (help-wanted (display-help))
        (else
-	(let ((input (option-ref options '() #f))
-	      (output (option-ref options 'output #f)))
-	  (if
+  (let ((input (option-ref options '() #f))
+        (output (option-ref options 'output #f)))
+    (if
            ;; Bonard B. Timmons III says `(pair? input)' alone is sufficient.
            ;; (and input (pair? input))
            (pair? input)
@@ -249,75 +249,75 @@ return the standard internal docstring if found.  Return #f if not."
                   options)))))
 
     (let lp ((line (read-line i-p)) (state 'neutral) (doc-strings '())
-	     (options '()) (entries '()) (lno 0))
+       (options '()) (entries '()) (lno 0))
       (cond
        ((eof-object? line)
-	(close-input-port i-p)
-	(reverse entries))
+  (close-input-port i-p)
+  (reverse entries))
 
        ;; State 'neutral: we're currently not within a docstring or
        ;; option section
        ((eq? state 'neutral)
-	(let ((m (regexp-exec docstring-start line)))
-	  (if m
-	    (lp (read-line i-p) 'doc-string
-		(list (match:substring m 1)) '() entries (+ lno 1))
-	    (lp (read-line i-p) state '() '() entries (+ lno 1)))))
+  (let ((m (regexp-exec docstring-start line)))
+    (if m
+      (lp (read-line i-p) 'doc-string
+  	(list (match:substring m 1)) '() entries (+ lno 1))
+      (lp (read-line i-p) state '() '() entries (+ lno 1)))))
 
        ;; State 'doc-string: we have started reading a docstring and
        ;; are waiting for more, for options or for a define.
        ((eq? state 'doc-string)
-	(let ((m0 (regexp-exec docstring-prefix line))
-	      (m1 (regexp-exec option-prefix line))
-	      (m2 (regexp-exec signature-start line))
-	      (m3 (regexp-exec docstring-end line)))
-	  (cond
-	   (m0
-	    (lp (read-line i-p) 'doc-string
-		(cons (match:substring m0 1) doc-strings) '() entries
-		(+ lno 1)))
-	   (m1
-	    (lp (read-line i-p) 'options
-		doc-strings (cons (match:substring m1 1) options) entries
-		(+ lno 1)))
-	   (m2
+  (let ((m0 (regexp-exec docstring-prefix line))
+        (m1 (regexp-exec option-prefix line))
+        (m2 (regexp-exec signature-start line))
+        (m3 (regexp-exec docstring-end line)))
+    (cond
+     (m0
+      (lp (read-line i-p) 'doc-string
+  	(cons (match:substring m0 1) doc-strings) '() entries
+  	(+ lno 1)))
+     (m1
+      (lp (read-line i-p) 'options
+  	doc-strings (cons (match:substring m1 1) options) entries
+  	(+ lno 1)))
+     (m2
             (let ((options (augmented-options line i-p options))) ; ttn-mod
               (lp (read-line i-p) 'neutral '() '()
                   (cons (parse-entry lang doc-strings options line input-file lno)
                         entries)
                   (+ lno 1))))
            (m3
-	    (lp (read-line i-p) 'neutral '() '()
-		(cons (parse-entry lang doc-strings options #f input-file lno)
-		      entries)
-		(+ lno 1)))
-	   (else
-	    (lp (read-line i-p) 'neutral '() '() entries (+ lno 1))))))
+      (lp (read-line i-p) 'neutral '() '()
+  	(cons (parse-entry lang doc-strings options #f input-file lno)
+  	      entries)
+  	(+ lno 1)))
+     (else
+      (lp (read-line i-p) 'neutral '() '() entries (+ lno 1))))))
 
        ;; State 'options: We're waiting for more options or for a
        ;; define.
        ((eq? state 'options)
-	(let ((m1 (regexp-exec option-prefix line))
-	      (m2 (regexp-exec signature-start line))
-	      (m3 (regexp-exec docstring-end line)))
-	  (cond
-	   (m1
-	    (lp (read-line i-p) 'options
-		doc-strings (cons (match:substring m1 1) options) entries
-		(+ lno 1)))
-	   (m2
+  (let ((m1 (regexp-exec option-prefix line))
+        (m2 (regexp-exec signature-start line))
+        (m3 (regexp-exec docstring-end line)))
+    (cond
+     (m1
+      (lp (read-line i-p) 'options
+  	doc-strings (cons (match:substring m1 1) options) entries
+  	(+ lno 1)))
+     (m2
             (let ((options (augmented-options line i-p options))) ; ttn-mod
               (lp (read-line i-p) 'neutral '() '()
                   (cons (parse-entry lang doc-strings options line input-file lno)
                         entries)
                   (+ lno 1))))
-	   (m3
-	    (lp (read-line i-p) 'neutral '() '()
-		(cons (parse-entry lang doc-strings options #f input-file lno)
-		      entries)
-		(+ lno 1)))
-	   (else
-	    (lp (read-line i-p) 'neutral '() '() entries (+ lno 1))))))))))
+     (m3
+      (lp (read-line i-p) 'neutral '() '()
+  	(cons (parse-entry lang doc-strings options #f input-file lno)
+  	      entries)
+  	(+ lno 1)))
+     (else
+      (lp (read-line i-p) 'neutral '() '() entries (+ lno 1))))))))))
 
 (define (make-entry type symbol signature docstrings options filename line)
   (vector type symbol signature docstrings options filename line))
@@ -354,10 +354,10 @@ return the standard internal docstring if found.  Return #f if not."
                        (else 'procedure))))
        (make-entry type
                    (get-symbol def-line)
-		   (make-prototype def-line) (reverse docstrings)
-		   (reverse options)
+  	   (make-prototype def-line) (reverse docstrings)
+  	   (reverse options)
                    filename
-		   (+ (- line-no (length docstrings) (length options)) 1))))
+  	   (+ (- line-no (length docstrings) (length options)) 1))))
    ((> (length docstrings) 0)
     (if (or (string-null? (car (reverse docstrings)))
             (eq? lang 'scheme)) (make-entry 'text
@@ -369,13 +369,13 @@ return the standard internal docstring if found.  Return #f if not."
                                             (+ (- line-no (length docstrings) (length options)) 1))
         (make-entry (if (eq? lang 'c) 'c-function 'procedure)
                     (string->symbol (car (reverse docstrings)))
-		    (car (reverse docstrings))
-		    (cdr (reverse docstrings))
-		    (reverse options) filename
-		    (+ (- line-no (length docstrings) (length options)) 1))))
+  	    (car (reverse docstrings))
+  	    (cdr (reverse docstrings))
+  	    (reverse options) filename
+  	    (+ (- line-no (length docstrings) (length options)) 1))))
    (else
     (make-entry 'procedure 'foo "" (reverse docstrings) (reverse options) filename
-		(+ (- line-no (length docstrings) (length options)) 1)))))
+  	(+ (- line-no (length docstrings) (length options)) 1)))))
 
 ;; Create a string which is a procedure prototype.  The necessary
 ;; information for constructing the prototype is taken from the line
@@ -385,30 +385,30 @@ return the standard internal docstring if found.  Return #f if not."
    def-line
    (lambda (s-p)
      (let* ((paren (read-char s-p))
-	    (keyword (read s-p))
-	    (tmp (read s-p)))
+      (keyword (read s-p))
+      (tmp (read s-p)))
        (cond
-	((pair? tmp)
-	 (join-symbols tmp))
-	((symbol? tmp)
-	 (symbol->string tmp))
-	(else
-	 ""))))))
+  ((pair? tmp)
+   (join-symbols tmp))
+  ((symbol? tmp)
+   (symbol->string tmp))
+  (else
+   ""))))))
 
 (define (get-symbol def-line)
   (call-with-input-string
    def-line
    (lambda (s-p)
      (let* ((paren (read-char s-p))
-	    (keyword (read s-p))
-	    (tmp (read s-p)))
+      (keyword (read s-p))
+      (tmp (read s-p)))
        (cond
-	((pair? tmp)
-	 (car tmp))
-	((symbol? tmp)
-	 tmp)
-	(else
-	 'foo))))))
+  ((pair? tmp)
+   (car tmp))
+  ((symbol? tmp)
+   tmp)
+  (else
+   'foo))))))
 
 ;; Append the symbols in the string list @var{s}, separated with a
 ;; space character.
@@ -424,17 +424,17 @@ return the standard internal docstring if found.  Return #f if not."
           ((boolean? s)
            (if s "#t" "#f"))))
   (cond ((null? s)
-	 "")
-	((symbol? s)
-	 (string-append ". " (symbol->string s)))
+   "")
+  ((symbol? s)
+   (string-append ". " (symbol->string s)))
         ((and (pair? (car s)) (pair? (cdr s)))
          (string-append "(" (join-symbols (car s)) ") " (join-symbols (cdr s))))
         ((pair? (car s))
          (string-append "(" (join-symbols (car s)) ")"))
-	((null? (cdr s))
-	 (->string (car s)))
-	(else
-	 (string-append (->string (car s)) " " (join-symbols (cdr s))))))
+  ((null? (cdr s))
+   (->string (car s)))
+  (else
+   (string-append (->string (car s)) " " (join-symbols (cdr s))))))
 
 ;; Write @var{entries} to @var{output-file} using @var{writer}.
 ;; @var{writer} is a proc that takes one entry.

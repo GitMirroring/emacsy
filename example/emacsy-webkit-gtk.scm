@@ -26,14 +26,14 @@
 (use-modules (srfi srfi-1) ;; any
              )
 
-(define-interactive 
-  (load-url #:optional 
-        (url (read-from-minibuffer "URL: "))) 
+(define-interactive
+  (load-url #:optional
+        (url (read-from-minibuffer "URL: ")))
   (webkit-load-url url))
 
 ;; Load-url is all right, but it requires an actual URL.
 ;; Let's fix that with a new command: GOTO.
-(define-interactive 
+(define-interactive
   (goto #:optional
         (urlish (read-from-minibuffer "GOTO: ")))
   (cond
@@ -48,12 +48,12 @@
    (else
     ;; It's just one word.  Let's try adding a .com and http:// if it
     ;; needs it.
-    (load-url (format #f "http://~a~a" urlish 
-                      (if (any (lambda (suffix) 
+    (load-url (format #f "http://~a~a" urlish
+                      (if (any (lambda (suffix)
                                  (string-suffix? suffix urlish))
                                '(".com" ".org" ".net"))
                           ""
-                          
+
                           ".com"))))))
 
 (define-interactive (go-forward)
@@ -72,13 +72,13 @@
 
 ;; These aren't as good as Emacs' isearch-forward, but they're not
 ;; a bad start.
-(define-interactive 
+(define-interactive
   (search-forward #:optional
                    (text (or find-text (read-from-minibuffer "Search: "))))
   (set! find-text text)
   (webkit-find-next text))
 
-(define-interactive 
+(define-interactive
   (search-backward #:optional
                   (text (or find-text (read-from-minibuffer "Search: "))))
   (set! find-text text)

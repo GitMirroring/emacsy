@@ -1,14 +1,14 @@
-;;; Layout for tests.                                                       
-;;;                                                                         
-;;; <file:command-test.scm>=                                                
-;;; @subsection Legal Stuff                                                
-;;;                                                                         
+;;; Layout for tests.
+;;;
+;;; <file:command-test.scm>=
+;;; @subsection Legal Stuff
+;;;
 ;;; Emacsy --- An embeddable Emacs-like library using GNU Guile
-;;;                                                          
+;;;
 ;;; Copyright (C) 2012, 2013 Shane Celis <shane.celis@gmail.com>
 ;;;
 ;;; This file is part of Emacsy.
-;;;                                                            
+;;;
 ;;; Emacsy is free software: you can redistribute it and/or modify
 ;;; it under the terms of the GNU General Public License as published by
 ;;; the Free Software Foundation, either version 3 of the License, or
@@ -29,11 +29,11 @@
            ;; Some trickery so we can test private procedures.
            (module-use! (current-module) (resolve-module '(emacsy command))))
 
-;;; <+ Test Preamble>=                                                      
+;;; <+ Test Preamble>=
 (use-modules (check))
 (use-modules (ice-9 pretty-print))
 (define test-errors '())
-;;; <command:test>=                                                         
+;;; <command:test>=
 (define test-cmd (lambda-cmd args 1))
 (define (test-cmd-2) 2)
 (define-cmd (test-cmd-3) 3)
@@ -47,8 +47,8 @@
 (check (command-name test-cmd) => 'proc)
 (check (command-name test-cmd-2) => 'test-cmd-2)
 (check (command-name test-cmd-3) => 'test-cmd-3)
-;;; <command:test>=                                                         
-(define-cmd (test-who-am-i?) 
+;;; <command:test>=
+(define-cmd (test-who-am-i?)
   "test-who-am-i? documentation"
   (let ((w (what-command-am-i?)))
     1
@@ -56,7 +56,7 @@
 (check (command-name test-who-am-i?) => 'test-who-am-i?)
 (check (test-who-am-i?) => 'test-who-am-i?)
 (check (procedure-documentation test-who-am-i?) => "test-who-am-i? documentation")
-;;; <command:test>=                                                         
+;;; <command:test>=
 (define-cmd (foo)
   (if (called-interactively?)
       'interactive
@@ -69,7 +69,7 @@
 (check-throw (command-execute 'foo) => 'misc-error)
 (check (command-execute foo) => 'non-interactive)
 (check (call-interactively foo) => 'interactive)
-;;; <+ Test Postscript>=                                                    
+;;; <+ Test Postscript>=
 ;(run-tests)
 (check-report)
 '(if (> (length test-errors) 0)

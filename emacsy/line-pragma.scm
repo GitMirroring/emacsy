@@ -1,9 +1,9 @@
 ;;; Emacsy --- An embeddable Emacs-like library using GNU Guile
-;;;                                                          
+;;;
 ;;; Copyright (C) 2012, 2013 Shane Celis <shane.celis@gmail.com>
 ;;;
 ;;; This file is part of Emacsy.
-;;;                                                            
+;;;
 ;;; Emacsy is free software: you can redistribute it and/or modify
 ;;; it under the terms of the GNU General Public License as published by
 ;;; the Free Software Foundation, either version 3 of the License, or
@@ -20,13 +20,13 @@
   #:use-module (ice-9 rdelim))
 
 (eval-when (compile load eval)
- (define line-pragma-handler ;;; BUG: The line pragma ends up littering the source with zero length      
-                             ;;; strings, which often doesn't matter, but it can't be used everywhere    
-                             ;;; especially within a particular form.  I'm not entirely sure how to fix  
-                             ;;; that.                                                                   
-                             ;;;                                                                         
-                             ;;;                                                                         
-                             ;;; <Line Pragma Handler>=                                                  
+ (define line-pragma-handler ;;; BUG: The line pragma ends up littering the source with zero length
+                             ;;; strings, which often doesn't matter, but it can't be used everywhere
+                             ;;; especially within a particular form.  I'm not entirely sure how to fix
+                             ;;; that.
+                             ;;;
+                             ;;;
+                             ;;; <Line Pragma Handler>=
                              (lambda (char port)
                                (let ((ine (read port))
                                      (lineno (read port))
@@ -41,12 +41,12 @@
                                  )))
  (read-hash-extend #\l #f)
  (read-hash-extend #\l line-pragma-handler)
- #;(read-hash-extend #\" ;;; The above code will see a string "\#line 352 " followed by a bare       
-                         ;;; symbol emacsy.w, which will not do.  To get around this, I implemented  
-                         ;;; another reader extension that will strip out any \#l lines within it.   
-                         ;;;                                                                         
-                         ;;;                                                                         
-                         ;;; <Liberal String Quote Reader>=                                          
+ #;(read-hash-extend #\" ;;; The above code will see a string "\#line 352 " followed by a bare
+                         ;;; symbol emacsy.w, which will not do.  To get around this, I implemented
+                         ;;; another reader extension that will strip out any \#l lines within it.
+                         ;;;
+                         ;;;
+                         ;;; <Liberal String Quote Reader>=
                          (lambda (char port)
                            (let ((accum '()))
                              (let loop ((entry (read-char port)))

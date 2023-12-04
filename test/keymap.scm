@@ -1,14 +1,14 @@
-;;; Layout for tests.                                                       
-;;;                                                                         
-;;; <file:keymap-test.scm>=                                                 
-;;; @subsection Legal Stuff                                                
-;;;                                                                         
+;;; Layout for tests.
+;;;
+;;; <file:keymap-test.scm>=
+;;; @subsection Legal Stuff
+;;;
 ;;; Emacsy --- An embeddable Emacs-like library using GNU Guile
-;;;                                                          
+;;;
 ;;; Copyright (C) 2012, 2013 Shane Celis <shane.celis@gmail.com>
 ;;;
 ;;; This file is part of Emacsy.
-;;;                                                            
+;;;
 ;;; Emacsy is free software: you can redistribute it and/or modify
 ;;; it under the terms of the GNU General Public License as published by
 ;;; the Free Software Foundation, either version 3 of the License, or
@@ -29,22 +29,22 @@
            ;; Some trickery so we can test private procedures.
            (module-use! (current-module) (resolve-module '(emacsy keymap))))
 
-;;; <+ Test Preamble>=                                                      
+;;; <+ Test Preamble>=
 (use-modules (check))
 (use-modules (ice-9 pretty-print))
 (define test-errors '())
-;;; <keymap:test>=                                                          
+;;; <keymap:test>=
 (check-true (make <keymap>))
-;;; The core functionality of the keymap is being able to define and look   
-;;; up key bindings.                                                        
-;;;                                                                         
-;;; @subsection Lookup Key                                                 
-;;;                                                                         
-;;; The procedure [[lookup-key]] return a keymap or symbol for a given      
-;;; list of keys.  Consider this test keymap                                
-;;;                                                                         
-;;;                                                                         
-;;; <keymap:test>=                                                          
+;;; The core functionality of the keymap is being able to define and look
+;;; up key bindings.
+;;;
+;;; @subsection Lookup Key
+;;;
+;;; The procedure [[lookup-key]] return a keymap or symbol for a given
+;;; list of keys.  Consider this test keymap
+;;;
+;;;
+;;; <keymap:test>=
 (define (self-insert-command) #f) ;; make a fake command
 (define (mouse-drag-region) #f) ;; make a fake command
 (define (find-file-at-point) #f) ;; make a fake command
@@ -52,13 +52,13 @@
 (define-key k "a"       'self-insert-command)
 (define-key k "mouse-1" 'mouse-drag-region)
 (define-key k "C-x C-f" 'find-file-at-point)
-;;; \noindent [[lookup-key]] should behave in the following way.            
-;;;                                                                         
-;;;                                                                         
-;;; <keymap:test>=                                                          
+;;; \noindent [[lookup-key]] should behave in the following way.
+;;;
+;;;
+;;; <keymap:test>=
 (define (lookup-key* . args)
   (let ((result (apply lookup-key args)))
-    (if (procedure? result) 
+    (if (procedure? result)
         (procedure-name result)
         result)))
 (check (lookup-key* k '("a")) => 'self-insert-command-trampoline)
@@ -67,27 +67,27 @@
 (check (lookup-key k "M-x b") => #f)
 (check-true (keymap? (lookup-key k '("C-x"))))
 (check (lookup-key k "C-x C-f a b" #f) => 2)
-;;; Because delivering the errors using booleans and numbers is a little    
-;;; cumbersome (and perhaps should be replaced with exceptions?),           
-;;; sometimes we just want to see if there is something in the keymap.      
-;;;                                                                         
-;;;                                                                         
-;;; <keymap:test>=                                                          
+;;; Because delivering the errors using booleans and numbers is a little
+;;; cumbersome (and perhaps should be replaced with exceptions?),
+;;; sometimes we just want to see if there is something in the keymap.
+;;;
+;;;
+;;; <keymap:test>=
 (check (lookup-key? k "C-x") => #f)
 (check (lookup-key? k "C-x C-f") => #t)
 (check (lookup-key? k "a") => #t)
-;;; @subsection Define Key                                                 
-;;;                                                                         
-;;; The procedure [[define-key]] may return a number indicating an error,   
-;;; or a keymap indicating it worked.                                       
-;;;                                                                         
-;;;                                                                         
-;;; <keymap:test>=                                                          
+;;; @subsection Define Key
+;;;
+;;; The procedure [[define-key]] may return a number indicating an error,
+;;; or a keymap indicating it worked.
+;;;
+;;;
+;;; <keymap:test>=
 ;(check (define-key k (kbd "C-x C-f C-a C-b") 'nope) => 2)
-;;; <keymap:test>=                                                          
+;;; <keymap:test>=
 (check-true  (keymap? (make <keymap>)))
 (check-false (keymap? 1))
-;;; <+ Test Postscript>=                                                    
+;;; <+ Test Postscript>=
 ;(run-tests)
 (check-report)
 '(if (> (length test-errors) 0)

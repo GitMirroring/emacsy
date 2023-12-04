@@ -1,14 +1,14 @@
-;;; Layout for tests.                                                       
-;;;                                                                         
-;;; <file:core-test.scm>=                                                   
-;;; @subsection Legal Stuff                                                
-;;;                                                                         
+;;; Layout for tests.
+;;;
+;;; <file:core-test.scm>=
+;;; @subsection Legal Stuff
+;;;
 ;;; Emacsy --- An embeddable Emacs-like library using GNU Guile
-;;;                                                          
+;;;
 ;;; Copyright (C) 2012, 2013 Shane Celis <shane.celis@gmail.com>
 ;;;
 ;;; This file is part of Emacsy.
-;;;                                                            
+;;;
 ;;; Emacsy is free software: you can redistribute it and/or modify
 ;;; it under the terms of the GNU General Public License as published by
 ;;; the Free Software Foundation, either version 3 of the License, or
@@ -31,29 +31,29 @@
 (use-private-modules (emacsy core))
 (set! emacsy-interactive? #t)
 
-;;; <+ Test Preamble>=                                                      
+;;; <+ Test Preamble>=
 (use-modules (check))
 (use-modules (ice-9 pretty-print))
 (define test-errors '())
-;;; <core:test>=                                                            
+;;; <core:test>=
 (set! emacsy-interactive? #f)
 (check (eval-expression '(+ 1 2)) => 3)
 (set! emacsy-interactive? #t)
-;;; One problem with this is I'd like to give completing-read a list of     
-;;; objects that will be converted to strings, but I'd like to get the      
-;;; object out rather than the string.  I want something like this:         
-;;;                                                                         
-;;;                                                                         
-;;; <core:test>=                                                            
+;;; One problem with this is I'd like to give completing-read a list of
+;;; objects that will be converted to strings, but I'd like to get the
+;;; object out rather than the string.  I want something like this:
+;;;
+;;;
+;;; <core:test>=
 (check (let* ((symbols '(aa ab c d)))
    (let-values
        (((to-string from-string) (object-tracker symbol->string)))
      (map from-string (all-completions "a" (map to-string symbols))))) => '(aa ab))
-;;; We need to be able to deal with exceptions gracefully where ever they   
-;;; may pop up.                                                             
-;;;                                                                         
-;;;                                                                         
-;;; <core:test>=                                                            
+;;; We need to be able to deal with exceptions gracefully where ever they
+;;; may pop up.
+;;;
+;;;
+;;; <core:test>=
 (define (good-hook)
   #t)
 (define (bad-hook)
@@ -69,11 +69,11 @@
 (check-throw (run-hook my-hook) => 'some-error)
 (check-throw (emacsy-run-hook my-hook) => 'no-throw)
 (check (emacsy-run-hook my-hook) => #f)
-;;; <core:test>=                                                            
+;;; <core:test>=
 (emacsy-discard-input!)
 ;(emacsy-key-event #\a)
 (define mouse-event #f)
-(agenda-schedule (colambda () 
+(agenda-schedule (colambda ()
                            (format #t "START~%")
                            (set! mouse-event (read-from-mouse))
                            (format #t "END~%")))
@@ -85,7 +85,7 @@
 (update-agenda)
 (check-true mouse-event)
 ;(block-tick)
-;;; <+ Test Postscript>=                                                    
+;;; <+ Test Postscript>=
 ;(run-tests)
 (check-report)
 '(if (> (length test-errors) 0)

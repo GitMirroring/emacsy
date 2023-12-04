@@ -66,17 +66,14 @@
  */
 
 /* Initialize Emacsy. */
-int  emacsy_initialize (int init_flags);
+int emacsy_initialize (int init_flags);
 
 /* Enqueue a keyboard event. */
-void emacsy_key_event (int char_code,
-                       int modifier_key_flags);
+void emacsy_key_event (int char_code, int modifier_key_flags);
 
 /* Enqueue a mouse event. */
 void emacsy_mouse_event (int x, int y,
-                         int state,
-                         int button,
-                         int modifier_key_flags);
+                         int state, int button, int modifier_key_flags);
 
 /* Run an iteration of Emacsy's event loop, does not block. */
 int emacsy_tick ();
@@ -91,13 +88,13 @@ char *emacsy_mode_line ();
 char *emacsy_current_buffer ();
 
 /* Run a hook. */
-int  emacsy_run_hook_0 (char const *hook_name);
+int emacsy_run_hook_0 (char const *hook_name);
 
 /* Return the minibuffer point. */
-int  emacsy_minibuffer_point ();
+int emacsy_minibuffer_point ();
 
 /* Terminate Emacsy; run termination hook. */
-int  emacsy_terminate ();
+int emacsy_terminate ();
 
 /* Attempt to load a module. */
 int emacsy_load_module (char const *module_name);
@@ -106,13 +103,13 @@ int emacsy_load_module (char const *module_name);
 //int emacsy_load(const char *file_name);
 
 /* Convert the modifier_key_flags into a Scheme list of symbols. */
-SCM modifier_key_flags_to_list(int modifier_key_flags);
+SCM modifier_key_flags_to_list (int modifier_key_flags);
 
 /* SCM scm_c_string_to_symbol (char const* str) */
-SCM scm_c_string_to_symbol (char const* str);
+SCM scm_c_string_to_symbol (char const *str);
 
 /* Ref @var{name} from emacsy module. */
-SCM scm_c_emacsy_ref (char const* name);
+SCM scm_c_emacsy_ref (char const *name);
 
 /* *INDENT-OFF* */
 #ifdef __cplusplus

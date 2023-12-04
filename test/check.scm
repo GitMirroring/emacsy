@@ -1,6 +1,6 @@
 ; <PLAINTEXT>
 ; Copyright (c) 2005-2006 Sebastian Egner.
-; 
+;
 ; Permission is hereby granted, free of charge, to any person obtaining
 ; a copy of this software and associated documentation files (the
 ; ``Software''), to deal in the Software without restriction, including
@@ -8,10 +8,10 @@
 ; distribute, sublicense, and/or sell copies of the Software, and to
 ; permit persons to whom the Software is furnished to do so, subject to
 ; the following conditions:
-; 
+;
 ; The above copyright notice and this permission notice shall be
 ; included in all copies or substantial portions of the Software.
-; 
+;
 ; THE SOFTWARE IS PROVIDED ``AS IS'', WITHOUT WARRANTY OF ANY KIND,
 ; EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
 ; MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
@@ -19,9 +19,9 @@
 ; LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 ; OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 ; WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-; 
+;
 ; -----------------------------------------------------------------------
-; 
+;
 ; Lightweight testing (reference implementation)
 ; ==============================================
 ;
@@ -37,7 +37,7 @@
 ; -- portability --
 
 ; PLT:      (require (lib "23.ss" "srfi") (lib "42.ss" "srfi"))
-; Scheme48: ,open srfi-23 srfi-42 
+; Scheme48: ,open srfi-23 srfi-42
 
 ; -- utilities --
 
@@ -52,7 +52,7 @@
             check-exit
             )
   #:export-syntax (check check-throw check-true check-false use-private-modules)
-  ) 
+  )
 
 (define check:write write)
 
@@ -139,7 +139,7 @@
             (let* ((w (car (reverse check:failed)))
                    (expression (car w))
                    (actual-result (cadr w))
-                   (expected-result (caddr w)))                  
+                   (expected-result (caddr w)))
               (display " First failed example:")
               (newline)
               (check:report-expression expression)
@@ -149,7 +149,7 @@
 (define (check-passed? expected-total-count)
   (and (= (length check:failed) 0)
        (= check:correct expected-total-count)))
-       
+
 ; -- simple checks --
 
 (define (check:proc expression thunk equal expected-result)
@@ -177,9 +177,9 @@
            (begin (check:report-correct 1)
                   (check:add-correct!))
            (begin (check:report-failed expected-result)
-                  (check:add-failed! expression 
-				     actual-result 
-				     expected-result)))))
+                  (check:add-failed! expression
+  			     actual-result
+  			     expected-result)))))
     (else (error "unrecognized check:mode" check:mode)))
   (if #f #f))
 
@@ -222,7 +222,7 @@
         (expression (cadr w))
         (actual-result (caddr w))
         (expected-result (cadddr w))
-	(cases (car (cddddr w))))
+  (cases (car (cddddr w))))
     (if correct?
         (begin (if (>= check:mode 100)
                    (begin (check:report-expression expression)
@@ -233,39 +233,39 @@
                    (begin (check:report-expression expression)
                           (check:report-actual-result actual-result)
                           (check:report-failed expected-result)))
-               (check:add-failed! expression 
-				  actual-result 
-				  expected-result)))))
+               (check:add-failed! expression
+  			  actual-result
+  			  expected-result)))))
 
 (define-syntax check-ec:make
   (syntax-rules (=>)
     ((check-ec:make qualifiers expr (=> equal) expected (arg ...))
      (if (>= check:mode 1)
          (check:proc-ec
-	  (let ((cases 0))
-	    (let ((w (first-ec 
-		      #f
-		      qualifiers
-		      (:let equal-pred equal)
-		      (:let expected-result expected)
-		      (:let actual-result
+    (let ((cases 0))
+      (let ((w (first-ec
+  	      #f
+  	      qualifiers
+  	      (:let equal-pred equal)
+  	      (:let expected-result expected)
+  	      (:let actual-result
                             (let ((arg arg) ...) ; (*)
                               expr))
-		      (begin (set! cases (+ cases 1)))
-		      (if (not (equal-pred actual-result expected-result)))
-		      (list (list 'let (list (list 'arg arg) ...) 'expr)
-			    actual-result
-			    expected-result
-			    cases))))
-	      (if w
-		  (cons #f w)
-		  (list #t 
-			'(check-ec qualifiers 
-				   expr (=> equal) 
-				   expected (arg ...))
-			(if #f #f)
-		        (if #f #f)
-			cases)))))))))
+  	      (begin (set! cases (+ cases 1)))
+  	      (if (not (equal-pred actual-result expected-result)))
+  	      (list (list 'let (list (list 'arg arg) ...) 'expr)
+  		    actual-result
+  		    expected-result
+  		    cases))))
+        (if w
+  	  (cons #f w)
+  	  (list #t
+  		'(check-ec qualifiers
+  			   expr (=> equal)
+  			   expected (arg ...))
+  		(if #f #f)
+  	        (if #f #f)
+  		cases)))))))))
 
 ; (*) is a compile-time check that (arg ...) is a list
 ; of pairwise disjoint bound variables at this point.
@@ -297,7 +297,7 @@
 
 ;; XXX I added this just so I could integrate it with unit tests.
 (define (check-exit)
-  (exit (if (and #;(= (length test-errors) 0) 
+  (exit (if (and #;(= (length test-errors) 0)
                  (= 0 (length check:failed))) 0 1)))
 
 ;; Include everything a module uses including its non-exported
@@ -307,6 +307,6 @@
     ((use-private-modules . modules)
      (eval-when (compile load eval)
                 ;; Some trickery so we can test private procedures.
-                (for-each (lambda (module) 
+                (for-each (lambda (module)
                             (module-use! (current-module) (resolve-module module)))
                           'modules)))))

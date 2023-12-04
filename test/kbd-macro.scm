@@ -1,14 +1,14 @@
-;;; Layout for tests.                                                       
-;;;                                                                         
-;;; <file:kbd-macro-test.scm>=                                              
-;;; @subsection Legal Stuff                                                
-;;;                                                                         
+;;; Layout for tests.
+;;;
+;;; <file:kbd-macro-test.scm>=
+;;; @subsection Legal Stuff
+;;;
 ;;; Emacsy --- An embeddable Emacs-like library using GNU Guile
-;;;                                                          
+;;;
 ;;; Copyright (C) 2012, 2013 Shane Celis <shane.celis@gmail.com>
 ;;;
 ;;; This file is part of Emacsy.
-;;;                                                            
+;;;
 ;;; Emacsy is free software: you can redistribute it and/or modify
 ;;; it under the terms of the GNU General Public License as published by
 ;;; the Free Software Foundation, either version 3 of the License, or
@@ -23,7 +23,7 @@
 ;;; along with Emacsy.  If not, see <http://www.gnu.org/licenses/>.
 (use-modules (emacsy kbd-macro)
              (emacsy event)
-             (emacsy command)     
+             (emacsy command)
              (emacsy klecl)
              (oop goops)
              (check))
@@ -32,14 +32,14 @@
 
 (set! emacsy-interactive? #t)
 
-;;; <+ Test Preamble>=                                                      
+;;; <+ Test Preamble>=
 (use-modules (check))
 (use-modules (ice-9 pretty-print))
 (define test-errors '())
-;;; Let's set up a command to test our functionality with.                  
-;;;                                                                         
-;;;                                                                         
-;;; <kbd-macro:test>=                                                       
+;;; Let's set up a command to test our functionality with.
+;;;
+;;;
+;;; <kbd-macro:test>=
 (define test-command-called 0)
 (define test-keymap (make-keymap))
 (define-interactive (test-command)
@@ -59,12 +59,12 @@
 (check (map command-char last-kbd-macro) => '(#\b #\a))
 (execute-kbd-macro last-kbd-macro)
 (check test-command-called => 2)
-;;; <kbd-macro:test>=                                                       
+;;; <kbd-macro:test>=
 (check test-command-called => 2)
 (execute-temporal-kbd-macro last-kbd-macro)
 (primitive-command-loop (lambda args #f))
 (check test-command-called => 3)
-;;; <+ Test Postscript>=                                                    
+;;; <+ Test Postscript>=
 ;(run-tests)
 (check-report)
 '(if (> (length test-errors) 0)
