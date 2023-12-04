@@ -21,21 +21,17 @@
 ;;;
 ;;; You should have received a copy of the GNU General Public License
 ;;; along with Emacsy.  If not, see <http://www.gnu.org/licenses/>.
-(use-modules (emacsy kbd-macro)
+(use-modules (check)
+             (emacsy kbd-macro)
              (emacsy event)
              (emacsy command)
              (emacsy klecl)
-             (oop goops)
-             (check))
+             (oop goops))
 
 (use-private-modules (emacsy kbd-macro))
 
 (set! emacsy-interactive? #t)
 
-;;; <+ Test Preamble>=
-(use-modules (check))
-(use-modules (ice-9 pretty-print))
-(define test-errors '())
 ;;; Let's set up a command to test our functionality with.
 ;;;
 ;;;
@@ -64,10 +60,7 @@
 (execute-temporal-kbd-macro last-kbd-macro)
 (primitive-command-loop (lambda args #f))
 (check test-command-called => 3)
+
 ;;; <+ Test Postscript>=
-;(run-tests)
 (check-report)
-'(if (> (length test-errors) 0)
-    (format #t "~a ERROR in tests: ~a." (length test-errors) (reverse test-errors))
-    (format #t "NO ERRORs in tests."))
-(exit (if (and (= (length test-errors) 0) (= 0 (length check:failed))) 0 1))
+(check-exit)

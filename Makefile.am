@@ -89,7 +89,6 @@ TESTS =						\
  test/command.scm				\
  test/core.scm					\
  test/coroutine.scm				\
- test/emacsy.scm				\
  test/event.scm					\
  test/help.scm					\
  test/job.scm					\

@@ -21,18 +21,12 @@
 ;;;
 ;;; You should have received a copy of the GNU General Public License
 ;;; along with Emacsy.  If not, see <http://www.gnu.org/licenses/>.
-(use-modules (emacsy event)
-             (oop goops)
-             )
+(use-modules (check)
+             (emacsy event)
+             (oop goops))
 
-(eval-when (compile load eval)
-           ;; Some trickery so we can test private procedures.
-           (module-use! (current-module) (resolve-module '(emacsy event))))
+(use-private-modules (emacsy event))
 
-;;; <+ Test Preamble>=
-(use-modules (check))
-(use-modules (ice-9 pretty-print))
-(define test-errors '())
 ;;; <event:test>=
 (check-true (make <key-event> #:command-char #\a))
 ;;; <event:test>=
@@ -70,10 +64,7 @@
 ;;; <event:test>=
 (check (kbd "mouse-1") => '("mouse-1"))
 (check (kbd "S-S-mouse-1") => '("S-mouse-1"))
+
 ;;; <+ Test Postscript>=
-;(run-tests)
 (check-report)
-'(if (> (length test-errors) 0)
-    (format #t "~a ERROR in tests: ~a." (length test-errors) (reverse test-errors))
-    (format #t "NO ERRORs in tests."))
-(exit (if (and (= (length test-errors) 0) (= 0 (length check:failed))) 0 1))
+(check-exit)

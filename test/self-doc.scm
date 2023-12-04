@@ -103,4 +103,6 @@
 (check (source-properties 'x) => '())
 (check (source-properties (module-variable (current-module) 'x)) => '())
 
+;;; <+ Test Postscript>=
+(check-report)
 (check-exit)

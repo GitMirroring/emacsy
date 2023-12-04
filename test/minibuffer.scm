@@ -21,21 +21,17 @@
 ;;;
 ;;; You should have received a copy of the GNU General Public License
 ;;; along with Emacsy.  If not, see <http://www.gnu.org/licenses/>.
-(use-modules (emacsy minibuffer)
+(use-modules (check)
+             (emacsy minibuffer)
              (emacsy event)
              (emacsy klecl)
-             (oop goops)
-             (check))
+             (oop goops))
 
 (use-private-modules (emacsy minibuffer))
 
 (set! emacsy-interactive? #t)
 (set! aux-buffer minibuffer)
 
-;;; <+ Test Preamble>=
-(use-modules (check))
-(use-modules (ice-9 pretty-print))
-(define test-errors '())
 ;;; <minibuffer:test>=
 (check (buffer-string) => "")
 (check (point) => 1)
@@ -225,10 +221,7 @@
     (cursor-right! h)
     (cursor-right! h)
     (check (cursor-list->list h) => '("3" "2" "a")))
+
 ;;; <+ Test Postscript>=
-;(run-tests)
 (check-report)
-'(if (> (length test-errors) 0)
-    (format #t "~a ERROR in tests: ~a." (length test-errors) (reverse test-errors))
-    (format #t "NO ERRORs in tests."))
-;;(exit (if (and (= (length test-errors) 0) (= 0 (length check:failed))) 0 1))
+(check-exit)

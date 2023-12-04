@@ -17,8 +17,8 @@
 ;;; You should have received a copy of the GNU General Public License
 ;;; along with Emacsy.  If not, see <http://www.gnu.org/licenses/>.
 
-(use-modules (emacsy coroutine)
-             (check))
+(use-modules (check)
+             (emacsy coroutine))
 
 (define a (make-coroutine
            (lambda ()
@@ -32,3 +32,7 @@
            'a-user-data))
 
 (check (a) => 'a-user-data)
+
+;;; <+ Test Postscript>=
+(check-report)
+(check-exit)

@@ -19,8 +19,8 @@
 ;;;
 ;;; You should have received a copy of the GNU General Public License
 ;;; along with Emacsy.  If not, see <http://www.gnu.org/licenses/>.
-(use-modules (emacsy mru-stack)
-             (check))
+(use-modules (check)
+             (emacsy mru-stack))
 
 (use-private-modules (emacsy mru-stack))
 ;;; <mru-stack:test>=
@@ -63,4 +63,7 @@
   (mru-remove! ms 'b)
   (mru-remove! ms 'c)
   (check (mru-list ms) => '()))
+
+;;; <+ Test Postscript>=
+(check-report)
 (check-exit)

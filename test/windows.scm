@@ -19,16 +19,10 @@
 ;;;
 ;;; You should have received a copy of the GNU General Public License
 ;;; along with Emacsy.  If not, see <http://www.gnu.org/licenses/>.
-;;; <+ Test Preamble>=
-(use-modules (check))
-(use-modules (ice-9 pretty-print))
-(define test-errors '())
-
-(use-modules (emacsy windows))
+(use-modules (check)
+             (emacsy windows))
 (use-private-modules (emacsy windows))
 
-;; (eval-when (compile load eval)
-;;            (module-use! (current-module) (resolve-module '(emacsy windows))))
 ;;; <windows:Windows Tests>=
 (check (window? root-window) => #t)
 ;;; <windows:Windows Tests>=
@@ -111,9 +105,5 @@
 (check (window-unproject window #(1. 1. 1.)) => #(1. 1. 1.))
 
 ;;; <+ Test Postscript>=
-;(run-tests)
 (check-report)
-'(if (> (length test-errors) 0)
-    (format #t "~a ERROR in tests: ~a." (length test-errors) (reverse test-errors))
-    (format #t "NO ERRORs in tests."))
-(exit (if (and (= (length test-errors) 0) (= 0 (length check:failed))) 0 1))
+(check-exit)

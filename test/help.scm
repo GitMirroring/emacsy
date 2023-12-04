@@ -23,6 +23,6 @@
              (emacsy help))
 (use-private-modules (emacsy help))
 
-
-
+;;; <+ Test Postscript>=
+(check-report)
 (check-exit)

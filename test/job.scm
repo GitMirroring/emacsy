@@ -17,11 +17,11 @@
 ;;; You should have received a copy of the GNU General Public License
 ;;; along with Emacsy.  If not, see <http://www.gnu.org/licenses/>.
 
-(use-modules (emacsy coroutine)
+(use-modules (check)
+             (emacsy coroutine)
              (emacsy agenda)
              (emacsy job)
-             (ice-9 receive)
-             (check))
+             (ice-9 receive))
 
 (use-private-modules (emacsy job))
 
@@ -116,5 +116,6 @@
 
 (check (format #f "~a" (car *current-job-list*)) => "#<job id: 6 state: zombie exit-value: f>")
 
+;;; <+ Test Postscript>=
 (check-report)
 (check-exit)
