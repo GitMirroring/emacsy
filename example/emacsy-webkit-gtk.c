@@ -367,7 +367,7 @@ process_and_update_emacsy (void *user_data)
   // Show the cursor.  Exercise for the reader: Make it blink.
   char message[255];
   memset (message, ' ', 254);
-  message[255] = NULL;
+  message[254] = '\0';
   message[emacsy_minibuffer_point () - 1] = '_';
   gtk_label_set_pattern (GTK_LABEL (label), message);
 
