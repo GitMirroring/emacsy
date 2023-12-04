@@ -9,7 +9,7 @@ source code and separate texinfo documentation.  This setup is now
 functional and needs lots of work and cleaning up.
 
 * Cleanup examples
-Run GNU indent, use struct_ref etc (see Guimax) instead of `wud*2'.
+use struct_ref etc (see Guimax) instead of `wud*2'.
 Also see guimax branch @ https://gitlab.com/janneke/emacsy-webkit-gtk
 
 * Self-doc/help system

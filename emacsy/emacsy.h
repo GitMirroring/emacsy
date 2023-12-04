@@ -23,9 +23,11 @@
 #ifndef __EMACSY_H
 #define __EMACSY_H 1
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
  extern "C" {
 #endif
+/* *INDENT-ON* */
 
 #include <libguile.h>
 
@@ -112,8 +114,10 @@ SCM scm_c_string_to_symbol (char const* str);
 /* Ref @var{name} from emacsy module. */
 SCM scm_c_emacsy_ref (char const* name);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
  }
 #endif
+/* *INDENT-ON* */
 
 #endif // __EMACSY_H
